@@ -46,3 +46,17 @@ sudo ufw allow in on ens19 from 10.10.10.29 to any port 8000 proto tcp comment '
   Kea recibe el DHCP con *sockets raw*, que `ufw` no filtra: lo que impide repartir IP en la red del aula es `"interfaces": [ "ens19" ]` en `kea-dhcp4.conf`.
 
 - **Antes de cambiar la red de un nodo del clúster** (`netplan`, `networkctl`): `sudo pcs node standby lnx0X` y, al terminar, `sudo pcs node unstandby lnx0X` (incidencia del 27/11: `networkctl reload` borró la VIP ≈ 3 s).
+
+## Cambios del 30/11/2026
+
+- **LNX01 y LNX02:** el agente de Bareos (9102/tcp) admite también al Director de reserva de BKP02. Hallazgo de la prueba de activación (BKP-05): sin esta regla, el Director de BKP02 ve las copias pero no puede conectarse a los agentes (`Failed to connect to Client`).
+
+```bash
+sudo ufw allow from 192.168.202.31 to any port 9102 proto tcp comment 'Bareos FD desde BKP02 (Director en espera)'
+```
+
+| Puerto | Servicio | Origen |
+|---|---|---|
+| 9102/tcp | Agente de Bareos | 192.168.202.30 (Director activo) y 192.168.202.31 (Director en espera) |
+
+- El SFTP con *chroot* usa el 22/tcp que ya estaba abierto a la red del aula: no hace falta ninguna regla nueva.

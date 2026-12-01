@@ -1,7 +1,7 @@
 # Memoria técnica de la infraestructura desplegada – Fase 1
 
 **Grupo 3:** Max (Linux) · Oriol (Windows)
-**Versión:** 0.17 · 27/11/2026, noche · **V22 definitiva (fusión del 28/11).** Max (27/11 fuera de horario: SFTP, Bareos con copia a BKP02 y PR-06, calendario, Portal CiberNova, WEB-03, Kea HA en `vmbr1` y Director en espera, apartado 2.3.10) · v0.16 · 27/11/2026 (Oriol, tarde: importación de DC01, DC02, FS01 y FS02 en Proxmox, apartado 2.9; red aislada `vmbr1` para el DHCP, apartado 2.10) · v0.15 · 27/11/2026 (Oriol, 26–27/11: prioridad de referencias DFS e informe de DFS-R, apartado 2.7; permisos P-01 a P-44, carpetas personales, cuotas, perfiles, GPO de unidades y redirección, hora del dominio y OVA de los Windows, apartado 2.8) · v0.14 · 27/11/2026 (sesión 4 Linux: base de datos en el AG, conmutaciones y tiempos medidos, Apache + PHP-FPM en Pacemaker, usuario `web_cibernova`, firewall `ufw`, apartado 2.3.9) · v0.13 · 24/11/2026 (FS02 y replicación DFS-R, apartado 2.7) · v0.12 · 24/11/2026 (AG de SQL Server en Pacemaker con VIP .27, apartado 2.3.8; FS01: carpetas del espacio de nombres y replicación con DC02, apartado 2.6) · v0.11 · 23/11/2026 (FS01 en VirtualBox: dominio, disco de datos, roles, espacio de nombres y recursos compartidos, apartado 2.6) · v0.10 · 23/11/2026 (clúster Pacemaker de 3 nodos y fencing, apartado 2.3.7) · v0.9 · 19/11/2026 (sesión 2 Linux: SQL Server configurado, BKP01 y BKP02, apartado 2.3.6) · v0.8 · 19/11/2026 (DC02 promovido; reenviadores de DC02, apartado 3.3) · v0.7 · 19/11/2026 (DC02 en VirtualBox, apartado 2.4) · v0.6 · 19/11/2026 (reenviadores corregidos a 8.8.8.8 y 1.1.1.1; scripts 04 y 93 v1.2) · v0.5 · 18/11/2026 (sesión 1 y DNS/GPO de DC01)
+**Versión:** 0.18 · 30/11/2026, noche (Max) (30/11 fuera de horario: IP de los Windows en Proxmox, canal seguro de FS01, DNS del dominio y unión al dominio de los Linux, orden de arranque, prueba del Director en BKP02, caída del DHCP, SFTP con *chroot* y caída de web/SFTP, apartado 2.3.11) · v0.17 · 27/11/2026, noche · **V22 definitiva (fusión del 28/11).** Max (27/11 fuera de horario: SFTP, Bareos con copia a BKP02 y PR-06, calendario, Portal CiberNova, WEB-03, Kea HA en `vmbr1` y Director en espera, apartado 2.3.10) · v0.16 · 27/11/2026 (Oriol, tarde: importación de DC01, DC02, FS01 y FS02 en Proxmox, apartado 2.9; red aislada `vmbr1` para el DHCP, apartado 2.10) · v0.15 · 27/11/2026 (Oriol, 26–27/11: prioridad de referencias DFS e informe de DFS-R, apartado 2.7; permisos P-01 a P-44, carpetas personales, cuotas, perfiles, GPO de unidades y redirección, hora del dominio y OVA de los Windows, apartado 2.8) · v0.14 · 27/11/2026 (sesión 4 Linux: base de datos en el AG, conmutaciones y tiempos medidos, Apache + PHP-FPM en Pacemaker, usuario `web_cibernova`, firewall `ufw`, apartado 2.3.9) · v0.13 · 24/11/2026 (FS02 y replicación DFS-R, apartado 2.7) · v0.12 · 24/11/2026 (AG de SQL Server en Pacemaker con VIP .27, apartado 2.3.8; FS01: carpetas del espacio de nombres y replicación con DC02, apartado 2.6) · v0.11 · 23/11/2026 (FS01 en VirtualBox: dominio, disco de datos, roles, espacio de nombres y recursos compartidos, apartado 2.6) · v0.10 · 23/11/2026 (clúster Pacemaker de 3 nodos y fencing, apartado 2.3.7) · v0.9 · 19/11/2026 (sesión 2 Linux: SQL Server configurado, BKP01 y BKP02, apartado 2.3.6) · v0.8 · 19/11/2026 (DC02 promovido; reenviadores de DC02, apartado 3.3) · v0.7 · 19/11/2026 (DC02 en VirtualBox, apartado 2.4) · v0.6 · 19/11/2026 (reenviadores corregidos a 8.8.8.8 y 1.1.1.1; scripts 04 y 93 v1.2) · v0.5 · 18/11/2026 (sesión 1 y DNS/GPO de DC01)
 
 > Documento vivo: se amplía al terminar cada servicio. Lo marcado con **[PENDIENTE DE CONFIRMAR]** hay que verificarlo.
 
@@ -12,15 +12,15 @@
 | VM | Estado | Dónde está | Notas |
 |---|---|---|---|
 | Host Proxmox | Instalado (Proxmox VE 9.2.21, nodo `PROC`) | Servidor físico (192.168.202.3) | Ver [guía del hipervisor](02-guia-instalacion-hipervisor.md) |
-| DC01 | **AD completo** (16/11): bosque `cibernova.local`, 23 OU, 27 grupos, 89 empleados, 6 cuentas adm., 6 cuentas especiales y políticas de contraseña. **DNS configurado y verificado** (18/11, apartado 3.3) y **GPO de seguridad** (18/11, apartado 3.4). Hora con `hora.roa.es` (raíz de la jerarquía de hora del dominio, 26/11). 63 grupos `DL_`, GPO de unidades y de redirección (26/11). **No se importó el 17/11 (D-05).** | **Proxmox (VMID 123)**, importada el 27/11; parada, falta arrancarla y volver a poner la IP | Apartado 2.8 |
-| DC02 | **Promovido el 19/11 en VirtualBox** (DNS + catálogo global), replicando con DC01 | **Proxmox (VMID 124)**, importada el 27/11; parada, se arranca después de DC01 | Ver precauciones del apartado 2.4 y [guía 07](07-guia-dominio-dc02-union.md), apartado 2 |
-| LNX01 | **Proxmox (VMID 128)**: Ubuntu 24.04.5, IP .28 fija (y 10.10.10.28 en `vmbr1`, 27/11), DNS públicos, **SQL Server 2025 Enterprise Developer** con Always On y Agente. Réplica del AG `sqlag_cibernova` (24/11) con `cibernova_pruebas`; Apache + PHP-FPM con `sqlsrv` (26/11); `ufw` activo (26/11). **27/11:** SFTP (claves y rsync), agente Bareos, Portal CiberNova, `web-sync`, **Kea primario** en `ens19` (10.10.10.28); réplica principal, VIP y Apache al terminar | **Proxmox** | Importación manual (el asistente falló). Apartados 2.3, 2.3.6, 2.3.8 y 2.3.9 |
-| LNX02 | **Proxmox (VMID 129)**: clon de LNX01 personalizado, IP .29 (y 10.10.10.29 en `vmbr1`, 27/11), **SQL Server 2025 Enterprise Developer** con Always On y Agente. Réplica del AG (24/11); **réplica principal, VIP .27 y Apache al terminar el 26/11**; Apache + PHP-FPM con `sqlsrv`. **27/11:** `ufw`, mismas claves de host que LNX01, agente Bareos, portal, **Kea en espera** en `ens19` (10.10.10.29) | Proxmox | Apartados 2.3.4, 2.3.6, 2.3.8 y 2.3.9 |
-| BKP01 | **Proxmox (VMID 130)**: clon personalizado (18/11), IP .30, **SQL Server 2025 Express**, **réplica de solo configuración del AG** (24/11) y tercer nodo Pacemaker; `ufw` activo (26/11). **27/11: Bareos** (Director, catálogo PostgreSQL, almacenamiento, disco de 200 GB) y `bareos-standby-sync` | Proxmox | Apartados 2.3.4, 2.3.6, 2.3.8 y 2.3.9 |
-| BKP02 | **Proxmox (VMID 131)**: clon de la instantánea `base-limpia` (sin SQL Server), personalizado, IP .31. **27/11:** claves de host regeneradas, `ufw`, almacenamiento Bareos (disco de 200 GB, volúmenes `CopiaBKP02-*`) y **Director en espera** (parado) | Proxmox | Apartados 2.3.6 y 2.3.10 |
-| FS01 | **Configuración base (23/11):** unida al dominio (OU Servidores), D: `Datos` de 150 GB, roles de ficheros, espacio de nombres `\\cibernova.local\empresa` con ABE y cuatro recursos compartidos ocultos. **26/11:** prioridad en las referencias, 50 carpetas con los permisos de la matriz, 89 carpetas personales, cuotas y `Perfiles$` | **Proxmox (VMID 125)**, importada el 27/11; parada, falta arrancarla y volver a poner la IP | Apartados 2.6 y 2.8 |
-| FS02 | **Configurada (24/11):** unida al dominio (OU Servidores), D: de 150 GB, roles, cuatro recursos compartidos, segundo servidor del espacio de nombres y **DFS-R con FS01** probada; permisos replicados (script 96: 0 errores), cuotas y `Perfiles$` (26/11) | **Proxmox (VMID 126)**, importada el 27/11; parada, falta arrancarla y volver a poner la IP | Apartados 2.7 y 2.8 |
-| Clientes | Sin crear | — | — |
+| DC01 | **AD completo** (16/11): bosque `cibernova.local`, 23 OU, 27 grupos, 89 empleados, 6 cuentas adm., 6 cuentas especiales y políticas de contraseña. **DNS configurado y verificado** (18/11, apartado 3.3) y **GPO de seguridad** (18/11, apartado 3.4). Hora con `hora.roa.es` (raíz de la jerarquía de hora del dominio, 26/11). 63 grupos `DL_`, GPO de unidades y de redirección (26/11). **No se importó el 17/11 (D-05).** **30/11:** arrancado en Proxmox (123) con IP fija y DNS .24 + 127.0.0.1; replicación 0 errores (2.3.11). | **Proxmox (VMID 123)**, importada el 27/11; parada, falta arrancarla y volver a poner la IP | Apartado 2.8 |
+| DC02 | **Promovido el 19/11 en VirtualBox** (DNS + catálogo global), replicando con DC01 **30/11:** arrancado en Proxmox con IP fija y DNS .23 + 127.0.0.1 (2.3.11). | **Proxmox (VMID 124)**, importada el 27/11; parada, se arranca después de DC01 | Ver precauciones del apartado 2.4 y [guía 07](07-guia-dominio-dc02-union.md), apartado 2 |
+| LNX01 | **Proxmox (VMID 128)**: Ubuntu 24.04.5, IP .28 fija (y 10.10.10.28 en `vmbr1`, 27/11), DNS públicos, **SQL Server 2025 Enterprise Developer** con Always On y Agente. Réplica del AG `sqlag_cibernova` (24/11) con `cibernova_pruebas`; Apache + PHP-FPM con `sqlsrv` (26/11); `ufw` activo (26/11). **27/11:** SFTP (claves y rsync), agente Bareos, Portal CiberNova, `web-sync`, **Kea primario** en `ens19` (10.10.10.28); réplica principal, VIP y Apache al terminar **30/11:** en el dominio (`OU=Servidores`), DNS del dominio con `systemd-resolved`, SFTP con *chroot* para `G_SFTP`, 9102 también desde BKP02 (2.3.11). | **Proxmox** | Importación manual (el asistente falló). Apartados 2.3, 2.3.6, 2.3.8 y 2.3.9 |
+| LNX02 | **Proxmox (VMID 129)**: clon de LNX01 personalizado, IP .29 (y 10.10.10.29 en `vmbr1`, 27/11), **SQL Server 2025 Enterprise Developer** con Always On y Agente. Réplica del AG (24/11); **réplica principal, VIP .27 y Apache al terminar el 26/11**; Apache + PHP-FPM con `sqlsrv`. **27/11:** `ufw`, mismas claves de host que LNX01, agente Bareos, portal, **Kea en espera** en `ens19` (10.10.10.29) **30/11:** en el dominio, DNS del dominio con `systemd-resolved`, SFTP con *chroot*; tras PR-04, réplica principal, VIP y Apache (2.3.11). | Proxmox | Apartados 2.3.4, 2.3.6, 2.3.8 y 2.3.9 |
+| BKP01 | **Proxmox (VMID 130)**: clon personalizado (18/11), IP .30, **SQL Server 2025 Express**, **réplica de solo configuración del AG** (24/11) y tercer nodo Pacemaker; `ufw` activo (26/11). **27/11: Bareos** (Director, catálogo PostgreSQL, almacenamiento, disco de 200 GB) y `bareos-standby-sync` **30/11:** en el dominio, DNS del dominio con `systemd-resolved` (2.3.11). | Proxmox | Apartados 2.3.4, 2.3.6, 2.3.8 y 2.3.9 |
+| BKP02 | **Proxmox (VMID 131)**: clon de la instantánea `base-limpia` (sin SQL Server), personalizado, IP .31. **27/11:** claves de host regeneradas, `ufw`, almacenamiento Bareos (disco de 200 GB, volúmenes `CopiaBKP02-*`) y **Director en espera** (parado) **30/11:** en el dominio; activación del Director de reserva probada (catálogo cargado, Director parado) (2.3.11). | Proxmox | Apartados 2.3.6 y 2.3.10 |
+| FS01 | **Configuración base (23/11):** unida al dominio (OU Servidores), D: `Datos` de 150 GB, roles de ficheros, espacio de nombres `\\cibernova.local\empresa` con ABE y cuatro recursos compartidos ocultos. **26/11:** prioridad en las referencias, 50 carpetas con los permisos de la matriz, 89 carpetas personales, cuotas y `Perfiles$` **30/11:** arrancada en Proxmox con IP fija (tenía la del DHCP del aula) y canal seguro reparado; DFS `Online` (2.3.11). | **Proxmox (VMID 125)**, importada el 27/11; parada, falta arrancarla y volver a poner la IP | Apartados 2.6 y 2.8 |
+| FS02 | **Configurada (24/11):** unida al dominio (OU Servidores), D: de 150 GB, roles, cuatro recursos compartidos, segundo servidor del espacio de nombres y **DFS-R con FS01** probada; permisos replicados (script 96: 0 errores), cuotas y `Perfiles$` (26/11) **30/11:** arrancada en Proxmox con IP fija; faltaba la puerta de enlace (2.3.11). | **Proxmox (VMID 126)**, importada el 27/11; parada, falta arrancarla y volver a poner la IP | Apartados 2.7 y 2.8 |
+| Clientes | **30/11:** CLI01 (132) y la 133 (`BCN-RECEPCION`, nombre [PENDIENTE DE CONFIRMAR]) en creación por Oriol | Proxmox | — |
 
 > **Lista de todo lo pendiente** (requisitos del enunciado y del Anexo I, con su estado): [`docs/gestion/lista-tareas-fase1.md`](../gestion/lista-tareas-fase1.md).
 
@@ -669,6 +669,126 @@ Job { Name = "copia-a-bkp02"; Type = Copy; Selection Type = PoolUncopiedJobs; Po
 **15. Dimensionamiento real** (`qm config`): LNX01/LNX02 con un disco de 60 GB; BKP01/BKP02 con 60 + 200 GB. Total asignado ≈ 1.290 GB (diseño, apartado 6).
 
 **Capturas:** prefijo `2026-11-27_sesion04b_`, marcadas en el apartado 17 de la memoria del proyecto y en el apartado del DHCP.
+
+### 2.3.11 30/11 (fuera de horario [PENDIENTE DE CONFIRMAR permiso]): Windows en Proxmox, Linux en el dominio, Director en espera, DHCP, SFTP y caída de web/SFTP
+
+**1. Red de los Windows en Proxmox.** Al importar las OVA, cada Windows tiene una tarjeta nueva (E1000) sin la configuración de la antigua (DC01 tenía IP y puerta, pero ni máscara ni DNS). IP fija en cada uno, máscara **255.255.252.0** (/22) y puerta 192.168.200.254:
+
+| Máquina | IP | DNS preferido | DNS alternativo |
+|---|---|---|---|
+| DC01 | 192.168.202.23 | 192.168.202.24 | 127.0.0.1 |
+| DC02 | 192.168.202.24 | 192.168.202.23 | 127.0.0.1 |
+| FS01 | 192.168.202.25 | 192.168.202.23 | 192.168.202.24 |
+| FS02 | 192.168.202.26 | 192.168.202.23 | 192.168.202.24 |
+
+`ipconfig /registerdns` en los DC, `repadmin /replsummary` (0 errores en las dos direcciones) y `repadmin /syncall /AdeP` (cinco particiones correctas).
+
+- **FS01** tenía la IP del DHCP del aula (192.168.200.52, con los DNS del proveedor) y `Test-ComputerSecureChannel` daba `False`. Con la ventana de IPv4 los cambios no llegaron a aplicarse; se pusieron por PowerShell (`Set-NetIPInterface -Dhcp Disabled`, `New-NetIPAddress -PrefixLength 22`, `Set-DnsClientServerAddress`). Con DNS y hora correctos (0,04 s con DC01) seguía en `False`: la contraseña de la cuenta de equipo se desincronizó con la exportación. Reparado con la credencial pedida en la consola (`Get-Credential` no abría su ventana):
+
+```powershell
+$cred = New-Object System.Management.Automation.PSCredential("Administrador@cibernova.local", (Read-Host -AsSecureString "Contraseña"))
+Test-ComputerSecureChannel -Repair -Server dc01.cibernova.local -Credential $cred   # True
+```
+
+- **FS02** no tenía puerta de enlace: `New-NetRoute -InterfaceAlias "Ethernet 2" -DestinationPrefix 0.0.0.0/0 -NextHop 192.168.200.254` [PENDIENTE DE CONFIRMAR].
+- **DFS:** las cinco carpetas de `\\cibernova.local\empresa` con sus dos destinos `Online` (FS01 `sitecost-normal`, FS02 `global-low`).
+
+**2. DNS del dominio en los Linux (LNX-05).** Sin tocar el netplan de `ens18` (el 27/11 un `networkctl reload` borró la VIP), con un fichero de `systemd-resolved` en LNX01, LNX02, BKP01 y BKP02 (`configs/linux/resolved/cibernova.conf`):
+
+```bash
+sudo mkdir -p /etc/systemd/resolved.conf.d && printf '[Resolve]\nDNS=192.168.202.23 192.168.202.24\nDomains=~cibernova.local\n' | sudo tee /etc/systemd/resolved.conf.d/cibernova.conf && sudo systemctl restart systemd-resolved
+resolvectl query -t SRV _kerberos._tcp.cibernova.local    # dc01 y dc02
+```
+
+**3. Linux en el dominio (DOM-02).** En LNX01 por pasos y en LNX02, BKP01 y BKP02 con un solo comando:
+
+```bash
+sudo DEBIAN_FRONTEND=noninteractive apt install -y realmd sssd sssd-tools libnss-sss libpam-sss adcli samba-common-bin oddjob oddjob-mkhomedir
+sudo realm join -v -U Administrador --computer-ou="OU=Servidores,OU=CiberNova,DC=cibernova,DC=local" cibernova.local
+sudo realm deny --all && sudo realm permit -g g_admin_sistemas@cibernova.local
+echo '%g_admin_sistemas@cibernova.local ALL=(ALL:ALL) ALL' | sudo tee /etc/sudoers.d/g_admin_sistemas && sudo chmod 440 /etc/sudoers.d/g_admin_sistemas && sudo visudo -c
+sudo pam-auth-update --enable mkhomedir
+```
+
+`realm join -v` muestra el DC con el que habla (192.168.202.23): sirve para comprobar que no se une a un dominio con el mismo nombre de otro grupo del aula. La cuenta se crea en `OU=Servidores` con sus claves en `/etc/krb5.keytab` (los avisos `Encryption type [1]/[3] not permitted` son DES y RC4, que el dominio no permite). `realm list`: `kerberos-member`, `allow-permitted-logins`. `G_Admin_Sistemas` = las seis cuentas `adm.`. `Get-ADComputer` en `OU=Servidores`: FS01, FS02, LNX01, LNX02, BKP01 y BKP02 (`dNSHostName` de los Linux sin dominio, `lnx01`: [PENDIENTE]). Falta la prueba de inicio de sesión con una cuenta `adm.` (contraseña inicial cifrada con DPAPI en `C:\CiberNova-Privado\CredencialesIniciales.xml` de DC01, solo legible por la cuenta que ejecutó el script 02).
+
+**4. Orden de arranque (HV-06)**, sin arranque automático (decisión de Max):
+
+```bash
+for v in "123 1 60" "124 2 60" "130 3 20" "131 4 20" "125 5 30" "126 6 30" "128 7 15" "129 8 15"; do set -- $v; qm set $1 --onboot 0 --startup order=$2,up=$3; done
+pvesh create /nodes/PROC/startall --force 1 --vms 123,124,130,131,125,126,128,129   # arrancar en orden
+pvesh create /nodes/PROC/stopall --vms 123,124,130,131,125,126,128,129             # apagar al revés (antes: pcs cluster stop --all)
+```
+
+**5. Prueba de activación del Director en BKP02 (BKP-05).** Sin apagar BKP01 y en un día sin copias programadas:
+
+```bash
+sudo cp -a /etc/bareos /root/etc-bareos-bkp02-antes-prueba-$(date +%F)
+sudo rsync -a --delete /srv/bareos/standby/bareos/bareos-dir.d/ /etc/bareos/bareos-dir.d/ && sudo cp /srv/bareos/standby/bareos/bconsole.conf /etc/bareos/bconsole.conf && sudo chown -R bareos:bareos /etc/bareos/bareos-dir.d /etc/bareos/bconsole.conf
+sudo -u postgres psql -q -c "CREATE ROLE bareos LOGIN;"              # dbpassword = "": autenticación peer por socket
+sudo -u postgres createdb -O bareos -E SQL_ASCII -l C -T template0 bareos
+sudo zcat /srv/bareos/standby/catalogo-bareos.sql.gz | sudo -u postgres psql -q -d bareos -v ON_ERROR_STOP=1
+sudo -u bareos bareos-dir -t && sudo systemctl start bareos-director   # start, no enable
+echo -e "status director\nlist jobs\nlist volumes" | sudo bconsole
+sudo systemctl stop bareos-director
+```
+
+Resultado: 11 trabajos (igual que BKP01) y los volúmenes `Full-0001`, `Incremental-0003` (BKP01) y `CopiaBKP02-0002` (BKP02). El Director tenía programadas las copias del 1/12 a las 16:45: se paró enseguida para no duplicarlas. **Hallazgos:** (1) el catálogo usa autenticación `peer` (`dbpassword = ""`, sin contraseña guardada), así que el rol se crea sin contraseña; (2) `status client=lnx01-fd` desde BKP02 → `Failed to connect`: el 9102 solo admitía .30. Se abre también desde .31 en LNX01 y LNX02 (opción A de Max):
+
+```bash
+sudo ufw allow from 192.168.202.31 to any port 9102 proto tcp comment 'Bareos FD desde BKP02 (Director en espera)'
+timeout 5 bash -c '</dev/tcp/192.168.202.28/9102' && echo "9102 de LNX01 accesible"   # desde BKP02
+```
+
+BKP02 queda con la configuración del Director de BKP01 y el catálogo de las 19:30, y el Director parado y deshabilitado. En una activación real se empieza por `sudo -u postgres dropdb bareos` y se carga el volcado más reciente.
+
+**6. Caída del DHCP (PR-05).** Contenedor LXC en lugar de una VM (se crea en un minuto y se maneja con `pct exec`):
+
+```bash
+pveam update && pveam download local debian-12-standard_12.12-1_amd64.tar.zst
+pct create 199 local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst --hostname dhcp-prueba --memory 256 --cores 1 --rootfs local-lvm:2 --net0 name=eth0,bridge=vmbr1,ip=dhcp --unprivileged 1
+pct start 199 && pct exec 199 -- ip -4 -br addr show eth0          # 10.10.10.100
+```
+
+La concesión aparece en `/var/lib/kea/kea-leases4.csv` de LNX01 y LNX02. `systemctl stop kea-dhcp4-server` en LNX01 → `pct exec 199 -- dhclient -v eth0`: `DHCPACK of 10.10.10.100 from 10.10.10.29` (misma IP, la da LNX02) y LNX02 en `partner-down` con el ámbito de lnx01. Al arrancar Kea en LNX01: `ready` y, al minuto, los dos en `hot-standby`. El contenedor no está en el dominio (excepción temporal) [PENDIENTE DE CONFIRMAR: guardarlo parado para la demo o borrarlo]. Al crearlo, LVM avisa de que los discos *thin* suman 1,83 TiB (más que el grupo de volúmenes): ver diseño, apartado 6.
+
+**7. SFTP con *chroot* (SFTP-01, SFTP-02).** Grupo de dominio `G_SFTP` (`OU=Grupos`) con `sara.hidalgo` de prueba [PENDIENTE DE CONFIRMAR]:
+
+```powershell
+New-ADGroup -Name "G_SFTP" -SamAccountName "G_SFTP" -GroupCategory Security -GroupScope Global -Path "OU=Grupos,OU=CiberNova,DC=cibernova,DC=local" -Description "Usuarios con acceso SFTP a LNX01/LNX02 por la VIP .27"
+Add-ADGroupMember -Identity G_SFTP -Members sara.hidalgo
+```
+
+En LNX01 y LNX02 (`configs/linux/ssh/60-sftp-cibernova.conf`):
+
+```bash
+sudo sss_cache -E && getent group g_sftp@cibernova.local && sudo realm permit -g g_sftp@cibernova.local
+# /etc/ssh/sshd_config.d/60-sftp-cibernova.conf
+Match Group g_sftp@cibernova.local
+    ChrootDirectory /srv/sftp/%u
+    ForceCommand internal-sftp -l INFO
+    AllowTcpForwarding no
+    X11Forwarding no
+    PermitTTY no
+sudo sshd -t && sudo systemctl reload ssh
+```
+
+Carpeta de cada usuario, solo en el nodo con la VIP (`sftp-sync` la copia con el mismo dueño, porque SSSD da el mismo `uid` en los dos nodos):
+
+```bash
+U="sara.hidalgo@cibernova.local"; sudo install -d -o root -g root -m 755 "/srv/sftp/$U" && sudo install -d -m 700 "/srv/sftp/$U/datos" && sudo chown "$U": "/srv/sftp/$U/datos"
+```
+
+Pruebas desde el PC por la VIP: `ssh` → `This service allows sftp connections only.`; `sftp` → `pwd` = `/`, `ls` = `datos`, `put` a `datos`, `cd /etc` → `No such file or directory`. El fichero aparece en LNX02 al minuto. Incidencias: el primer `realm permit` no se aplicó porque `getent` aún no veía el grupo nuevo (repetido tras `sss_cache -E`); con *cambiar la contraseña en el siguiente inicio*, la cuenta se autentica pero no puede cambiarla (`Password expired` + `PTY allocation request failed`) → `Set-ADUser sara.hidalgo -ChangePasswordAtLogon $false` y contraseña puesta desde AD. Los accesos quedan en el registro de `ssh`; las operaciones con ficheros no (`journalctl -t internal-sftp` vacío: falta `/dev/log` dentro del *chroot*, mejora pendiente).
+
+**8. Caída real del nodo con la VIP (PR-04, web y SFTP).** Desde PROC, un bucle consulta el portal cada segundo y en otra ventana se apaga LNX01 (principal, VIP y Apache):
+
+```bash
+while true; do printf "%s " "$(date +%T)"; curl -s -o /dev/null -m 2 -w "%{http_code}\n" http://192.168.202.27/portal/; sleep 1; done | tee /root/pr04-web-2026-11-30.log
+qm stop 128
+```
+
+Último `200` a las 20:37:33 y primero de nuevo a las 20:38:16: **≈ 43 s sin servicio** (las 15 líneas `000` no son segundos: cada intento fallido dura ≈ 3 s). LNX02 queda con la réplica principal, la VIP y Apache, y LNX01 vuelve sola por *fencing* como secundaria. Sara entra por SFTP a la .27 (ahora LNX02) sin aviso de huella y con su fichero. Kea vuelve solo a `hot-standby` en los dos nodos.
 
 ### 2.4 Precauciones con los controladores de dominio
 

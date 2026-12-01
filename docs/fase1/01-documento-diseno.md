@@ -2,7 +2,7 @@
 
 **Proyecto:** Plan de modernización tecnológica de CiberNova Solutions
 **Equipo:** Grupo 3 – Max (Linux) · Oriol (Windows)
-**Versión:** 0.16 (borrador) · 27/11/2026, noche · **V22 definitiva (fusión del 28/11).** Max: DHCP en red aislada `vmbr1` con Kea HA (3.4, 5), Portal CiberNova como aplicación web y WEB-03 (3.6), SFTP con mismas claves y rsync (3.7), Bareos: calendario, copia a BKP02, PR-06 y Director en espera (3.10, 7, 9), dimensionamiento real (6), riesgos nuevos · v0.15 (borrador) · 27/11/2026 · DHCP en la red aislada `vmbr1` (Oriol; 3.4, 5, 7, riesgos) · v0.14 (borrador) · 27/11/2026 · Ficheros y permisos (Oriol, 26/11): FS01 con prioridad `GlobalLow`, permisos AGDLP aplicados, carpetas personales, cuotas, perfiles móviles en DFS, GPO de unidades y de redirección por grupo (3.8, 8.2) · v0.13 (borrador) · 27/11/2026 · Sesión 4 Linux: conmutación del AG probada y tiempos medidos (3.5, 7, 9.3), Apache en Pacemaker con la VIP (opción A, 3.6), usuario `web_cibernova`, firewall `ufw` en los Linux (3.11) y riesgos nuevos · v0.12 (borrador) · 24/11/2026 · FS02 como segundo servidor del espacio de nombres y DFS-R (un grupo por carpeta, FS01 principal) · v0.11 (24/11): AG `sqlag_cibernova`: autenticación por certificado, *endpoint* `WITNESS` en BKP01, `pacemakerLogin` de mínimo privilegio, VIP .27 con colocación y orden · v0.10 (23/11) · FS01: disco de datos de 150 GB justificado, recursos reales, cuatro recursos compartidos y permisos de recurso frente a NTFS · v0.9 (23/11): Clúster Pacemaker de 3 nodos sin qdevice; fencing con usuario de Proxmox de mínimo privilegio · v0.8 (19/11): BKP02 creada desde la instantánea `base-limpia` (sin SQL Server) · v0.7 (19/11): Los DC no se reenvían entre sí (DC02 promovido) · v0.6 (19/11): Reenviadores corregidos a 8.8.8.8 y 1.1.1.1 · v0.5 (18/11): Datos reales del host, LNX01 en Proxmox, un solo dominio, todas las máquinas en el dominio, configuración del DNS (reenviadores por la intercepción DNS del aula) y GPO de seguridad
+**Versión:** 0.17 (borrador) · 30/11/2026, noche (Max) · DNS del dominio en los Linux con `systemd-resolved` y riesgo del nombre de dominio repetido (3.3, 11), SFTP con `G_SFTP` y *chroot* (3.7), prueba del Director en espera y 9102 desde BKP02 (3.10), orden de arranque real y *thin pool* (6, 10), pruebas de caída de DHCP, web y SFTP (7, 9.3) · v0.16 (borrador) · 27/11/2026, noche · **V22 definitiva (fusión del 28/11).** Max: DHCP en red aislada `vmbr1` con Kea HA (3.4, 5), Portal CiberNova como aplicación web y WEB-03 (3.6), SFTP con mismas claves y rsync (3.7), Bareos: calendario, copia a BKP02, PR-06 y Director en espera (3.10, 7, 9), dimensionamiento real (6), riesgos nuevos · v0.15 (borrador) · 27/11/2026 · DHCP en la red aislada `vmbr1` (Oriol; 3.4, 5, 7, riesgos) · v0.14 (borrador) · 27/11/2026 · Ficheros y permisos (Oriol, 26/11): FS01 con prioridad `GlobalLow`, permisos AGDLP aplicados, carpetas personales, cuotas, perfiles móviles en DFS, GPO de unidades y de redirección por grupo (3.8, 8.2) · v0.13 (borrador) · 27/11/2026 · Sesión 4 Linux: conmutación del AG probada y tiempos medidos (3.5, 7, 9.3), Apache en Pacemaker con la VIP (opción A, 3.6), usuario `web_cibernova`, firewall `ufw` en los Linux (3.11) y riesgos nuevos · v0.12 (borrador) · 24/11/2026 · FS02 como segundo servidor del espacio de nombres y DFS-R (un grupo por carpeta, FS01 principal) · v0.11 (24/11): AG `sqlag_cibernova`: autenticación por certificado, *endpoint* `WITNESS` en BKP01, `pacemakerLogin` de mínimo privilegio, VIP .27 con colocación y orden · v0.10 (23/11) · FS01: disco de datos de 150 GB justificado, recursos reales, cuatro recursos compartidos y permisos de recurso frente a NTFS · v0.9 (23/11): Clúster Pacemaker de 3 nodos sin qdevice; fencing con usuario de Proxmox de mínimo privilegio · v0.8 (19/11): BKP02 creada desde la instantánea `base-limpia` (sin SQL Server) · v0.7 (19/11): Los DC no se reenvían entre sí (DC02 promovido) · v0.6 (19/11): Reenviadores corregidos a 8.8.8.8 y 1.1.1.1 · v0.5 (18/11): Datos reales del host, LNX01 en Proxmox, un solo dominio, todas las máquinas en el dominio, configuración del DNS (reenviadores por la intercepción DNS del aula) y GPO de seguridad
 
 > Este documento recoge el análisis de necesidades, las decisiones técnicas con sus alternativas y el diseño de la infraestructura de la Fase 1. Es un documento vivo: cada cambio queda registrado en el historial de Git y, si supone un desfase, en la [bitácora](../gestion/bitacora.md).
 
@@ -85,6 +85,9 @@ Instalación: sistema de archivos ext4 sobre el RAID 10 por hardware (`/dev/sda`
 - **Un solo dominio (decidido 17/11/2026).** Alternativa descartada: un dominio por sede o dos dominios. Motivos: el Anexo I pide una única plantilla y una única estructura de carpetas para las tres sedes; la redundancia la dan los **dos DC del mismo dominio**; las sedes se representan con OU y atributos (y, si hiciera falta, Sitios de AD); la frontera de seguridad real de AD es el bosque, así que un segundo dominio añade confianzas, grupos duplicados y 4 DC sin aislar de verdad.
 - **Todas las máquinas en el dominio (decidido por Max, 17/11/2026):** DC02 como segundo DC; FS01, FS02 y clientes como miembros; LNX01, LNX02, BKP01 y BKP02 con **realmd + SSSD** (alternativas descartadas: Linux con cuentas locales, por tener dos sistemas de identidades; Samba/winbind, más complejo). En los Linux solo inicia sesión `G_Admin_Sistemas` y se conserva una cuenta local de emergencia; los servicios del clúster no dependen del dominio para arrancar. Host Proxmox: propuesta de no unirlo (dependencia circular) [PENDIENTE DE CONFIRMAR]. Procedimiento: [guía 07](07-guia-dominio-dc02-union.md).
 - **Configuración del DNS:** zonas integradas en AD (se replican a DC02), solo actualizaciones seguras, sin transferencias de zona, zona inversa 192.168.202.0/24, reenviadores, registros fijos de los Linux y nombres de servicio hacia la VIP. **Reenviadores 8.8.8.8 (Google) y 1.1.1.1 (Cloudflare)** (18/11/2026; corregido el 18/11 a las 17:35, antes se había anotado 1.1.1.1 y 9.9.9.9): la red del aula intercepta el DNS y no permite la resolución propia desde los servidores raíz, que era la opción preferida. Dos proveedores distintos para tener redundancia. **Los DC no se reenvían entre sí** (19/11): evita bucles y dependencia mutua; los dos tienen las mismas zonas y cada uno sale a Internet por su cuenta. Justificación de cada punto en la [memoria técnica, apartado 3.3](03-memoria-tecnica.md).
+- **DNS del dominio en los Linux (30/11, Max):** fichero aparte de `systemd-resolved` (`/etc/systemd/resolved.conf.d/cibernova.conf`: `DNS=192.168.202.23 192.168.202.24`, `Domains=~cibernova.local`). Las consultas de `cibernova.local` (incluidos los SRV de Kerberos y LDAP) van a los DC y el resto sigue con los DNS públicos del netplan. **Alternativa descartada:** cambiar los DNS de `ens18` en netplan, que el 27/11 borró la VIP .27 (habría que poner cada nodo en *standby*). Ventaja añadida: si caen los dos DC, los Linux siguen resolviendo Internet.
+- **Linux unidos (30/11):** `realm join -v` a `OU=Servidores` en LNX01, LNX02, BKP01 y BKP02 (`realm deny --all` + `realm permit -g g_admin_sistemas@cibernova.local`, sudo para ese grupo en `/etc/sudoers.d/`). SSSD calcula `uid`/`gid` a partir del SID, así que coinciden en todos los nodos (necesario para que `rsync` mantenga los dueños del SFTP).
+- **Nombre de dominio repetido en el aula:** otros grupos usan también `cibernova.local` en la misma red /22. No interfiere mientras cada máquina pregunte a nuestros DNS (los DC solo devuelven sus propios registros, y dos dominios con el mismo nombre tienen SID y claves distintos). Se comprueba la IP del DC en cada unión (`realm join -v` → .23). El nombre NetBIOS puede repetirse (avisos en el registro); desactivar NetBIOS es un endurecimiento de la Fase 3.
 - **Nota sobre `.local`:** es un sufijo reservado para mDNS (RFC 6762). Se mantiene por decisión del equipo; para evitar conflictos, en los Ubuntu no se instala `avahi`/`libnss-mdns`. En producción se recomendaría un subdominio de un dominio propio (p. ej. `ad.cibernova.es`).
 
 ### 3.4 DHCP: **ISC Kea en HA (hot-standby)**
@@ -155,7 +158,10 @@ Instalación: sistema de archivos ext4 sobre el RAID 10 por hardware (`/dev/sda`
 
 - Se elige SFTP frente a FTP/FTPS porque cifra credenciales y datos con un solo puerto (22) y no necesita software adicional.
 - Usuarios enjaulados (`ChrootDirectory`) y limitados a `internal-sftp`.
-- **Usuarios del dominio** (SFTP-02, 27/11, Max; grupo [PENDIENTE DE CONFIRMAR]): la configuración de `sshd` espera a que los Linux estén en el dominio.
+- **Usuarios del dominio del grupo `G_SFTP`** (SFTP-02; grupo decidido el 30/11, opción A). Alternativas descartadas: un grupo de departamento existente (da acceso a quien no lo necesita o se queda corto) y todos los empleados (`G_Sede_*`, demasiada superficie). Las cuentas `adm.` siguen entrando por SSH para administrar.
+- **Implementación (30/11):** `/etc/ssh/sshd_config.d/60-sftp-cibernova.conf` en LNX01 y LNX02: `Match Group g_sftp@cibernova.local`, `ChrootDirectory /srv/sftp/%u`, `ForceCommand internal-sftp -l INFO`, sin TTY ni redirecciones. Cada usuario tiene `/srv/sftp/<usuario>@cibernova.local` (de `root`, 755, exigencia de OpenSSH para el *chroot*) y dentro `datos` (del usuario, 700). Se entra siempre por la VIP .27. La carpeta se crea en el nodo activo (`sftp-sync` la copia; en el pasivo la borraría `--delete`).
+- **Alta de usuarios SFTP:** sin *cambiar la contraseña en el siguiente inicio de sesión*. Una cuenta solo SFTP no tiene terminal y no puede cambiar una contraseña caducada (comprobado el 30/11); la contraseña se pone desde AD.
+- **Registro:** los accesos quedan en el registro de `ssh`; las operaciones con ficheros (`-l INFO`) no, porque dentro del *chroot* no hay `/dev/log` (mejora pendiente).
 - **Mismas claves de host SSH en LNX01 y LNX02** (27/11): el SFTP se usa por la VIP y, con claves distintas, el cliente vería una huella diferente tras cada conmutación (aviso de posible ataque). Alternativa descartada: un segundo `sshd` solo para la VIP.
 - **Datos (`/srv/sftp`) copiados cada minuto** desde el nodo con la VIP al otro (`sftp-sync.sh` v1.0, clave restringida con `rrsync`): RPO del SFTP de 1 minuto (riesgo aceptado). Alternativas: DRBD (replicación en bloque, demasiado complejo) y lsyncd (otro servicio).
 
@@ -195,6 +201,7 @@ Instalación: sistema de archivos ext4 sobre el RAID 10 por hardware (`/dev/sda`
 - **SQL Server:** antes de cada copia de LNX01/LNX02, `bareos-sql-backup.sh` (v1.2) hace `BACKUP ... WITH COPY_ONLY` en la **secundaria sincronizada** (o en la principal si no hay ninguna) de `cibernova_pruebas` y `cibernova_portal`, con el login `backup_cibernova` (`db_backupoperator`). No se usa `fn_hadr_backup_is_preferred_replica`: la réplica de solo configuración de BKP01 no permite cambiar su prioridad (error 47112).
 - **Copia a BKP02:** pool `Copia-BKP02` y trabajo `copia-a-bkp02` (`PoolUncopiedJobs`).
 - **Director en espera en frío en BKP02 (BKP-05, 27/11, Max):** Director y PostgreSQL instalados y el Director deshabilitado; `bareos-standby-sync.sh` (cron cada 30 min en BKP01) envía `/etc/bareos` y un `pg_dump` del catálogo a `/srv/bareos/standby`. Activación manual (manual de operación). Alternativas: Director en caliente con PostgreSQL replicado (demasiado complejo; dos Directores no pueden trabajar a la vez) y recuperar configuración y catálogo de los volúmenes con `bextract`/`bscan` (último recurso, horas).
+- **Prueba de activación (30/11):** el catálogo de BKP01 usa autenticación `peer` por *socket* (sin contraseña guardada), así que en BKP02 el rol `bareos` se crea sin contraseña; con el volcado de las 19:30, el Director de BKP02 vio los 11 trabajos y los volúmenes de los dos almacenes. **Hallazgo:** el 9102 de los agentes solo admitía BKP01; se abre también desde BKP02 (.31) en LNX01 y LNX02 para que una activación real funcione a la primera (alternativa descartada: abrirlo durante la recuperación). El procedimiento empieza por `dropdb` + carga del volcado más reciente.
 
 ### 3.11 Arquitectura de red: **red plana, sin VLAN (Fase 1)**
 
@@ -318,23 +325,26 @@ Recursos del host: 2× Xeon E5-2620 v2 (12 núcleos / 24 hilos), 128 GB RAM, 4×
 
 | VM | SO | vCPU | RAM | Disco SO | Disco datos | Orden de arranque |
 |---|---|---|---|---|---|---|
-| DC01 | WS 2025 | 2 | 4 GB | 60 GB | — | 1 |
-| DC02 | WS 2025 | 2 | 4 GB | 60 GB | — | 1 |
-| BKP01 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | 200 GB | 2 |
-| BKP02 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | 200 GB | 2 |
-| FS01 | WS 2025 | 2 | 4 GB | 50 GB | 150 GB | 3 |
-| FS02 | WS 2025 | 2 | 4 GB | 50 GB | 150 GB | 3 |
-| LNX01 | Ubuntu 24.04 | 4 | 8 GB | 60 GB | — | 4 |
-| LNX02 | Ubuntu 24.04 | 4 | 8 GB | 60 GB | — | 4 |
-| CLI01 | Windows 11 | 2 | 4 GB | 64 GB | — | 5 |
-| CLI02 | Windows 11 | 2 | 4 GB | 64 GB | — | 5 |
-| **Total** | | **24** | **48 GB** | | **≈ 1.290 GB asignados** (27/11) | |
+| DC01 | WS 2025 | 2 | 4 GB | 50 GB | — | 1 |
+| DC02 | WS 2025 | 2 | 4 GB | 50 GB | — | 2 |
+| BKP01 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | 200 GB | 3 |
+| BKP02 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | 200 GB | 4 |
+| FS01 | WS 2025 | 2 | 4 GB | 50 GB | 150 GB | 5 |
+| FS02 | WS 2025 | 2 | 4 GB | 50 GB | 150 GB | 6 |
+| LNX01 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | — | 7 |
+| LNX02 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | — | 8 |
+| CLI01 | Windows 11 | 2 [PENDIENTE DE CONFIRMAR] | 4 GB | 64 GB | — | 9 |
+| CLI02 (133, hoy `BCN-RECEPCION` [PENDIENTE DE CONFIRMAR]) | Windows 11 | 2 [PENDIENTE DE CONFIRMAR] | 4 GB | 64 GB | — | 10 |
+| **Total** | | **20** | **40 GB** | | **1,83 TiB asignados** (30/11, aviso de LVM) | |
 
-- RAM: quedan ~80 GB libres para el host y para la Fase 2 (IA) y la Fase 3.
-- vCPU: 24 asignadas sobre 24 hilos; la carga real es baja, así que la sobreasignación no es problema.
+- **Valores reales (30/11, `qm list` y creación de cada VM):** todas las VMs tienen **4 GB de RAM**; LNX01 y LNX02 se crearon con **2 vCPU y 4 GB** (no 4 vCPU y 8 GB como proponía el diseño) y los DC tienen un disco de **50 GB**. La tabla se ajusta a los valores reales. Con la carga de laboratorio es suficiente (SQL Server Enterprise Developer funciona con 4 GB); si hiciera falta, se amplía en caliente.
+- RAM: con 40 GB asignados quedan ~88 GB libres para el host y para la Fase 2 (IA) y la Fase 3.
+- vCPU: 20 asignadas sobre 24 hilos (valores reales, 30/11); la carga real es baja.
 - **LNX01 (17/11):** se instaló con un disco de sistema de **60 GB** en vez de los 40 GB propuestos (57 GB útiles en `/`). Propuesta: dar también 60 GB a LNX02 para que la pareja sea simétrica **[PENDIENTE DE CONFIRMAR]**. Los recursos de la tabla siguen siendo propuestas en revisión.
 - **FS01 (23/11):** creada con **2 vCPU, 4 GB de RAM y 50 GB de sistema** (valores reales, la tabla se ajusta a ellos) y disco de datos de **150 GB** dinámico (confirmado por Max y Oriol, justificación en el apartado 3.8). FS02 llevará los mismos recursos.
 - **Ajuste con los valores reales (27/11, `qm config`):** LNX01 y LNX02 tienen **un solo disco de 60 GB** (el disco de datos de 60 GB no se creó: SQL Server está en el disco de sistema, ampliable en caliente). LNX02, BKP01 y BKP02 son clones de LNX01, así que también tienen 60 GB de sistema. BKP01 y BKP02 tienen **200 GB de datos** (en lugar de 250) para los volúmenes de Bareos (como máximo 150 GB de copias en BKP02). Total asignado: **≈ 1.290 GB** de ~1,5 TB de `local-lvm`.
+- **Orden de arranque real (30/11, HV-06):** `--startup order=1..10` con esperas de 60 s tras cada DC, 20 s tras cada BKP, 30 s tras cada FS y 15 s tras cada LNX (ver apartado 10).
+- **Sobreasignación del *thin pool* (30/11):** con los clientes y el contenedor de prueba del DHCP, LVM avisa de que la suma de los discos *thin* (**1,83 TiB**) supera el grupo de volúmenes (1,63 TiB). El uso real es muy inferior; se vigila con `lvs` (columna `Data%`).
 - Disco: aprovisionamiento fino (thin). Lo asignado ocupa ya el 85 % del *thin pool*, pero lo ocupado real es mucho menor; se vigilará el uso real para que no supere el 80 % (las cuotas de FSRM y el máximo de volúmenes de Bareos lo limitan).
 
 ---
@@ -347,8 +357,8 @@ Recursos del host: 2× Xeon E5-2620 v2 (12 núcleos / 24 hilos), 128 GB RAM, 4×
 | DNS | Integrado en AD en ambos DC | Los clientes consultan el segundo DNS | `nslookup` con DC01 apagado |
 | Ficheros | DFS-N de dominio + DFS-R | Las referencias DFS llevan al cliente a FS02 | Apagar FS01 → abrir `\\cibernova.local\empresa` |
 | BBDD | AG síncrono + Pacemaker + config-only en BKP01 | Pacemaker hace *fencing*, promociona la secundaria y mueve la VIP | Apagar LNX01 → la web sigue consultando la BBDD · **✅ 26/11: ≈ 36 s, 0 datos perdidos** |
-| Web / SFTP | Apache (recurso de Pacemaker con la VIP) y SFTP en ambos nodos | Apache arranca en el nodo superviviente junto con la VIP | Apagar LNX01 → recargar la web · **✅ web 26/11: ≈ 29 s** · SFTP ⏳ |
-| DHCP | Kea HA hot-standby en la red aislada `vmbr1` | El nodo en espera toma el relevo | Apagar Kea en LNX01 → la VM de prueba renueva su IP con LNX02 ⏳ |
+| Web / SFTP | Apache (recurso de Pacemaker con la VIP) y SFTP en ambos nodos | Apache arranca en el nodo superviviente junto con la VIP | Apagar LNX01 → recargar la web · **✅ web 26/11: ≈ 29 s** (conmutación planificada) · **✅ 30/11, caída real (`qm stop`): web ≈ 43 s y SFTP por la .27 con sus datos** |
+| DHCP | Kea HA hot-standby en la red aislada `vmbr1` | El nodo en espera toma el relevo | Apagar Kea en LNX01 → el contenedor de prueba renueva su IP con LNX02 · **✅ 30/11:** misma IP (10.10.10.100) servida por LNX02, que pasa a `partner-down` y vuelve a `hot-standby` |
 | Backups | Dos servidores Bareos con *copy jobs* y Director en espera en BKP02 | Las copias siguen disponibles en BKP02; se activa su Director (manual) | **✅ 27/11:** restauración desde BKP02 con el almacenamiento de BKP01 parado (2.225/2.225 ficheros, SHA-256 idénticos) · activación del Director ⏳ |
 
 ### Puntos únicos de fallo restantes (aceptados y documentados)
@@ -358,7 +368,7 @@ Recursos del host: 2× Xeon E5-2620 v2 (12 núcleos / 24 hilos), 128 GB RAM, 4×
 | Host físico único | RAID 10 por hardware, copias en dos servidores, plan de recuperación | 3 hosts Proxmox en clúster con Ceph |
 | Conexión de red del host (`vmbr0`) | **Confirmado (17/11): solo `nic0` tiene cable**; las otras tres NIC están libres. Se puede pedir al profesorado un segundo cable para un bond active-backup **[PENDIENTE DE CONFIRMAR]** | Bond en dos switches distintos |
 | Switch y puerta de enlace del aula | Fuera de nuestro control | Switches apilados y doble salida |
-| Director de Bareos (solo activo en BKP01) | **Implementado (27/11):** Director en BKP02 en *cold standby*, con la configuración y el catálogo sincronizados cada 30 min | Director en HA |
+| Director de Bareos (solo activo en BKP01) | **Implementado (27/11):** Director en BKP02 en *cold standby*, con la configuración y el catálogo sincronizados cada 30 min. **Activación probada el 30/11** | Director en HA |
 
 ---
 
@@ -444,6 +454,8 @@ cibernova.local
 
 **Con el calendario en horario de sesión (27/11), el RPO real de las copias es de 2 a 5 días** (de martes a jueves y de jueves a martes): limitación del entorno del aula, no del diseño [PENDIENTE DE CONFIRMAR con Oriol]. En producción (servidores encendidos siempre) se aplicarían los objetivos de la tabla. La base de datos no depende de las copias para su disponibilidad: el AG mantiene RPO 0 ante la caída de un nodo.
 
+**Medido el 30/11 (caída real del nodo con la VIP, `qm stop`):** ≈ **43 s** sin web (incluye el *fencing* de LNX01 y la promoción del AG); ninguna incidencia ni fichero SFTP perdidos.
+
 **Medido el 26/11 (base de datos y web en alta disponibilidad):** RPO **0** (commit síncrono: ninguna fila perdida en tres conmutaciones) y RTO de **≈ 29–36 s** por conmutación, de los que ≈ 22 s son la promoción del AG (comprobación de que la nueva principal tiene todas las transacciones). Propuesta de objetivo [PENDIENTE DE CONFIRMAR]: **RTO < 1 min** para BBDD y web ante la caída de un nodo.
 
 ### 9.4 Cuenta `svc_backup`
@@ -456,7 +468,7 @@ El servicio del agente Bareos en Windows se ejecuta con `svc_backup`, que recibe
 
 Los servidores solo pueden estar encendidos en horario de proyecto y el centro puede apagarlos de forma brusca. Por eso:
 
-- **Orden de arranque en Proxmox** (apartado 6): DC → BKP → FS → LNX → clientes, con retardos entre grupos. Los DC primero porque el resto depende del DNS y de AD; BKP antes que LNX porque aloja el tercer voto del clúster.
+- **Orden de arranque en Proxmox** (apartado 6): DC → BKP → FS → LNX → clientes, con retardos entre grupos. **Configurado el 30/11 sin arranque automático** (`onboot 0`, decisión de Max: el servidor solo se enciende en horario de proyecto). Arranque: `pvesh create /nodes/PROC/startall --force 1 --vms …`; apagado: `pcs cluster stop --all` y `pvesh create /nodes/PROC/stopall --vms …` (orden inverso). Alternativas descartadas: `onboot 1` (se encenderían solas al arrancar el host) y no configurar nada (el orden dependería de acordarse). Los DC primero porque el resto depende del DNS y de AD; BKP antes que LNX porque aloja el tercer voto del clúster.
 - **Apagado ordenado al final de cada sesión**, en orden inverso (lo hace Proxmox al apagar el host).
 - Los clústeres deben recuperarse solos después de un apagado completo: se comprobará en las pruebas.
 
@@ -472,9 +484,12 @@ Los servidores solo pueden estar encendidos en horario de proyecto y el centro p
 | ~~DHCP del aula responde a nuestros clientes~~ | — | — | **Resuelto (27/11):** el DHCP va en la red aislada `vmbr1` |
 | Un cambio de red en un nodo del clúster borra la VIP (`networkctl reload`, `netplan apply`) | **Ocurrido** (27/11, ≈ 3 s sin web) | Medio | Pacemaker la repuso solo. Procedimiento: `pcs node standby` antes de cambiar la red de LNX01/LNX02 |
 | RPO de las copias de 2 a 5 días (máquinas apagadas fuera de sesión) | Cierta | Medio | Copias en horario de sesión; el AG da RPO 0 a la base de datos; documentado como limitación del aula |
-| Sobreasignación del *thin pool* (≈ 1.290 GB asignados de ~1,5 TB) | Baja | Alto | Uso real muy inferior; cuotas de FSRM y máximo de volúmenes de Bareos; vigilar `lvs` |
+| Sobreasignación del *thin pool* (≈ 1.290 GB asignados el 27/11; **1,83 TiB el 30/11** frente a 1,63 TiB del grupo de volúmenes) | Baja | Alto | Uso real muy inferior; cuotas de FSRM y máximo de volúmenes de Bareos; vigilar `lvs` |
 | Copia del SFTP y de la web cada minuto: se pierde lo del último minuto si cae el nodo activo; lo cambiado en el nodo pasivo se sobrescribe | Media | Bajo | RPO de 1 min aceptado; los cambios de la web se hacen siempre en el nodo activo |
 | Conflictos con otros grupos en la red compartida | Baja | Medio | Identificadores propios y unicast |
+| **Otros grupos con el mismo nombre de dominio** (`cibernova.local`) en la red /22 (30/11) | Media | Medio | DNS propio en todas las máquinas (Windows por la tarjeta, Linux con `systemd-resolved`); comprobar la IP del DC en cada unión; NetBIOS repetido posible (desactivarlo en la Fase 3) |
+| Cuentas solo SFTP con la contraseña caducada no pueden cambiarla (sin terminal) | Media | Bajo | Alta sin *cambiar en el siguiente inicio*; cambios de contraseña desde AD (manual de operación) |
+| Máquina importada con la IP del DHCP del aula o con el canal seguro roto (30/11, FS01) | **Ocurrido** | Medio | Comprobar IP fija y `Test-ComputerSecureChannel` tras cada importación; `-Repair` con credencial del dominio |
 | Red plana sin segmentación: un equipo comprometido llega a todos los servidores | Media | Alto | Firewall en cada servidor y mínimo privilegio; segmentación con VLAN prevista como remediación en la Fase 3 (apartado 3.11) |
 | Apagado brusco de los servidores | Media | Medio | Orden de arranque, apagado ordenado, copias |
 | Fallo del host físico | Baja | Muy alto | RAID 10, copias en dos servidores, plan de recuperación |

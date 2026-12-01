@@ -1,0 +1,4 @@
+# Version: 1.0
+# g_admin_sistemas - sudo para las cuentas adm. del dominio en los Linux (DOM-02).
+# 30/11/2026 - Max. En LNX01, LNX02, BKP01 y BKP02: /etc/sudoers.d/g_admin_sistemas (440, comprobar con "sudo visudo -c").
+%g_admin_sistemas@cibernova.local ALL=(ALL:ALL) ALL

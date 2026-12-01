@@ -90,11 +90,56 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 | Ocurrido | DC01 sigue en VirtualBox; no se exportó ni se importó. |
 | Causa | **[PENDIENTE DE CONFIRMAR]** (Oriol). |
 | Medidas | Plan B del calendario: DC01 sigue en VirtualBox. Se importa al empezar la sesión 2 (19/11). Si el asistente de importación de Proxmox falla como con LNX01, se usa el método manual (`tar` + `qm create` + `qm importdisk`, memoria técnica 2.3.2), con disco SATA y red E1000 hasta instalar los drivers VirtIO. | **Actualización 19/11 (decisión de Max, confirmada con Oriol):** DC01 ya no se importa solo: primero se promociona DC02 en VirtualBox junto a DC01 y después se exportan e importan los dos (guía 07 v1.5, apartado 2).
-| Impacto | DC02 no se puede promover hasta que DC01 esté en Proxmox: la sesión 2 de Oriol empieza por DC01. Se recupera con el margen de Windows (D-02). **Actualización 19/11:** con la promoción en VirtualBox, DC02 ya no espera a que DC01 esté en Proxmox; lo que sigue esperando a los dos DC en Proxmox es la unión al dominio del resto de máquinas. **Actualización 23–27/11:** FS01 y FS02 también se montan en VirtualBox y el 27/11 se exportan los cuatro Windows a OVA, a la espera de importarlos en Proxmox (objetivo: 1/12). |
+| Impacto | DC02 no se puede promover hasta que DC01 esté en Proxmox: la sesión 2 de Oriol empieza por DC01. Se recupera con el margen de Windows (D-02). **Actualización 19/11:** con la promoción en VirtualBox, DC02 ya no espera a que DC01 esté en Proxmox; lo que sigue esperando a los dos DC en Proxmox es la unión al dominio del resto de máquinas. **Actualización 23–27/11:** FS01 y FS02 también se montan en VirtualBox y el 27/11 se exportan los cuatro Windows a OVA, a la espera de importarlos en Proxmox (objetivo: 1/12). **Cierre 30/11:** los cuatro Windows arrancados en Proxmox, DC01 y DC02 replicando (0 errores) y los Linux unidos al dominio. **Desfase cerrado.** |
 
 ---
 
 ## Entradas
+
+### 2026-11-30 · Fuera de horario [PENDIENTE DE CONFIRMAR permiso del profesor] (Windows en Proxmox, dominio en los Linux, Director en espera, DHCP, SFTP y caída de web/SFTP) · Max
+
+**Hecho:**
+- **Encendido de todas las máquinas en Proxmox**, incluidos los cuatro Windows importados el 27/11. CLI01 (132) y la 133 (`BCN-RECEPCION`, nombre [PENDIENTE DE CONFIRMAR] frente a CLI02 del plan) los está montando Oriol.
+- **Red de los Windows tras la importación:** la tarjeta nueva (E1000) no tenía máscara ni DNS 📸. IP fijas con máscara 255.255.252.0 y puerta 192.168.200.254: DC01 (.23, DNS .24 + 127.0.0.1), DC02 (.24, DNS .23 + 127.0.0.1), FS01 (.25) y FS02 (.26) con DNS .23/.24. `ipconfig /registerdns` en los DC. `repadmin /replsummary`: 0 errores en las dos direcciones; `repadmin /syncall /AdeP` correcto en las cinco particiones 📸.
+- **DFS en Proxmox:** las cinco carpetas de `\\cibernova.local\empresa` con sus dos destinos `Online` (FS01 `sitecost-normal`, FS02 `global-low`) 📸.
+- **DNS del dominio en los Linux (LNX-05):** fichero aparte de `systemd-resolved` (`/etc/systemd/resolved.conf.d/cibernova.conf`: DNS .23/.24 y `Domains=~cibernova.local`) en LNX01, LNX02, BKP01 y BKP02, sin tocar `ens18`. Resuelven `dc01`/`dc02` y los registros SRV de Kerberos; hora sincronizada; el clúster no se mueve 📸.
+- **Linux en el dominio (DOM-02):** `realm join -v` a `OU=Servidores,OU=CiberNova` (contra DC01, 192.168.202.23) en los cuatro, con `realm deny --all` + `realm permit -g g_admin_sistemas@cibernova.local`, `sudo` para ese grupo en `/etc/sudoers.d/g_admin_sistemas` (`visudo -c` correcto) y `mkhomedir` 📸. `Get-ADComputer` en la OU Servidores: FS01, FS02, LNX01, LNX02, BKP01 y BKP02 📸. Falta la prueba de inicio de sesión con una cuenta `adm.`.
+- **Orden de arranque (HV-06):** `--startup order=N,up=S` en las ocho VMs de servidor (DC01 1/60 s, DC02 2/60, BKP01 3/20, BKP02 4/20, FS01 5/30, FS02 6/30, LNX01 7/15, LNX02 8/15) y `onboot 0` 📸. Arranque con `pvesh create /nodes/PROC/startall --force 1 --vms …` y apagado en orden inverso con `stopall` (antes, `pcs cluster stop --all`). Los clientes se añadirán al final.
+- **BKP-05 · prueba de activación del Director en BKP02:** copia de seguridad de `/etc/bareos` de BKP02; `bareos-dir.d` y `bconsole.conf` de `/srv/bareos/standby`; rol `bareos` y BD `bareos` (`SQL_ASCII`, `C`) en el PostgreSQL de BKP02; volcado del catálogo de las 19:30 cargado: **11 trabajos** (igual que BKP01). Director arrancado (sin habilitar): `list jobs` y `list volumes` con `Full-0001`, `Incremental-0003` (BKP01) y `CopiaBKP02-0002` (BKP02) 📸. Parado enseguida (tenía programadas las copias del 1/12 16:45).
+- **PR-05 · caída del DHCP:** contenedor LXC 199 (`dhcp-prueba`, Debian 12, 256 MB, 2 GB, sin privilegios, solo en `vmbr1`, fuera del dominio) → **10.10.10.100**; la concesión aparece en `kea-leases4.csv` de LNX01 y LNX02 📸. Kea parado en LNX01 → `dhclient`: `DHCPACK of 10.10.10.100 from 10.10.10.29` (misma IP, la da LNX02) y LNX02 en `partner-down` 📸. Kea arrancado en LNX01 → `ready` → los dos `hot-standby` 📸. **DHCP-02 completo.**
+- **SFTP con *chroot* (SFTP-01, SFTP-02):** grupo **`G_SFTP`** en AD (`OU=Grupos`) con `sara.hidalgo` como usuaria de prueba [PENDIENTE DE CONFIRMAR]; `realm permit -g g_sftp@cibernova.local` en LNX01 y LNX02; `/etc/ssh/sshd_config.d/60-sftp-cibernova.conf` (`Match Group`, `ChrootDirectory /srv/sftp/%u`, `ForceCommand internal-sftp -l INFO`, sin TTY ni redirecciones; `sshd -t` correcto); `/srv/sftp/sara.hidalgo@cibernova.local` (root 755) con `datos` (sara 700), creada en el nodo activo y copiada por `sftp-sync` con el mismo dueño 📸. Pruebas por la VIP: `ssh` → `This service allows sftp connections only.`; `sftp` → `pwd` = `/`, subida a `datos`, `cd /etc` → `No such file or directory` 📸; fichero copiado a LNX02 y accesos en el registro 📸.
+- **PR-04 · caída real del nodo con la VIP (web + SFTP):** bucle de `curl` cada segundo al portal desde PROC y `qm stop 128` con LNX01 principal. Último `200` a las 20:37:33 y primero de nuevo a las 20:38:16: **≈ 43 s sin servicio** 📸. LNX02 queda con la principal, la VIP y Apache; LNX01 vuelve sola (*fencing*) como secundaria 📸. El SFTP de sara sigue por la .27 sin aviso de huella y con su fichero 📸. Kea vuelve solo a `hot-standby` en los dos 📸. **PR-04 completa** (BBDD el 26/11; web y SFTP hoy).
+- Capturas con el prefijo `2026-11-30_extra_` (apartado 18 de la memoria).
+
+**Problemas y soluciones:**
+- Problema: FS01 tenía la IP del DHCP del aula (192.168.200.52, con los DNS del proveedor) y `Test-ComputerSecureChannel` devolvía `False`. → Solución: IP fija (por PowerShell, porque la ventana no llegó a aplicarse). Con el DNS y la hora correctos (0,04 s con DC01) seguía en `False`: la contraseña de la cuenta de equipo se había desincronizado tras la exportación e importación. `Test-ComputerSecureChannel -Repair -Server dc01.cibernova.local` → `True`.
+- Problema: `Get-Credential` no abría la ventana para la credencial en la consola de FS01 (*"el argumento … es nulo"*, igual que el 23/11). → Solución: credencial pedida en la consola con `Read-Host -AsSecureString` y `New-Object PSCredential`.
+- Problema: FS02 no tenía puerta de enlace. → Solución: `New-NetRoute -DestinationPrefix 0.0.0.0/0 -NextHop 192.168.200.254` [PENDIENTE DE CONFIRMAR que se aplicó].
+- **Hallazgos de la prueba del Director en BKP02:** (1) el catálogo de BKP01 usa autenticación `peer` por *socket* (`dbpassword = ""`): el rol `bareos` se crea sin contraseña; (2) desde BKP02, `status client=lnx01-fd` → `Failed to connect`: el 9102 de los agentes solo admitía .30. Solución (Max, opción A): 9102 abierto en LNX01 y LNX02 también desde .31; comprobado desde BKP02.
+- Problema: la primera unión del grupo `G_SFTP` no se aplicó (`getent` aún no veía el grupo recién creado y la cadena `&&` se paró sin salida). → Solución: repetir tras `sss_cache -E`.
+- **Hallazgo SFTP:** con *cambiar la contraseña en el siguiente inicio de sesión*, la cuenta se autentica pero no puede cambiarla (`Password expired` + `PTY allocation request failed`): una cuenta solo SFTP no tiene terminal. Solución: `Set-ADUser -ChangePasswordAtLogon $false` y contraseña puesta desde AD. Procedimiento de alta para el manual de operación.
+- Observación: las operaciones con ficheros del SFTP (`internal-sftp -l INFO`) no llegan al registro (`journalctl -t internal-sftp` vacío): dentro del *chroot* no hay `/dev/log`. Los accesos sí se registran. Mejora pendiente.
+- Observación: al crear el contenedor 199, LVM avisa de que la suma de los discos *thin* (1,83 TiB) ya supera el *thin pool* (1,63 TiB del grupo de volúmenes). El uso real es mucho menor; se actualiza el diseño y se vigila con `lvs`.
+- Observación: en la prueba de caída, el recuento de respuestas fallidas (15) no son segundos: cada intento fallido dura ≈ 3 s (`curl -m 2` + `sleep 1`). El tiempo sin servicio se calcula con las horas (≈ 43 s).
+- Despistes sin consecuencias: `< >` de ejemplo copiados literalmente en un comando de `pveam` y en otro de PowerShell; `ls` con `*` sin `sudo sh -c` en `/root`.
+
+**Decisiones (ver diseño y `decisiones-fase1.md`):**
+- **DNS del dominio en los Linux con un fichero de `systemd-resolved`** (opción A). Alternativa descartada: cambiar los DNS en el netplan de `ens18` (borró la VIP el 27/11; habría que poner cada nodo en *standby*). Ventaja añadida: si caen los DC, los Linux siguen resolviendo Internet.
+- **Riesgo nuevo: otros grupos del aula usan el mismo nombre de dominio** `cibernova.local` en la red /22. Mitigación: DNS propio en todas las máquinas y comprobar la IP del DC en cada unión (`realm join -v` → .23). Nombre NetBIOS `CIBERNOVA` posiblemente repetido (desactivar NetBIOS: Fase 3).
+- **Orden de arranque sin arranque automático** (Max): las VMs no se encienden solas con el host (el servidor solo se enciende en horario de proyecto).
+- **9102 de los agentes Linux abierto también desde BKP02** (Max, opción A). Alternativa descartada: abrirlo solo durante la recuperación.
+- **Prueba del DHCP con un contenedor LXC** en lugar de una VM o de un cliente con tarjeta en `vmbr1`.
+- **SFTP para el grupo de dominio `G_SFTP`** (opción A). Alternativas descartadas: un grupo de departamento existente; todos los empleados (`G_Sede_*`).
+
+**Desfase:** No. D-05 queda cerrado (los dos DC funcionan en Proxmox).
+
+**Pendiente:**
+- Prueba de inicio de sesión con una cuenta `adm.` y rechazo de un usuario normal (cierra DOM-02).
+- Agentes de Bareos en los Windows (BKP-02) con Oriol (`svc_backup`, FS-15).
+- Añadir `G_SFTP` al script `01-crear-ou-grupos.ps1` (Oriol) y decidir qué hacer con el contenedor 199 (guardarlo parado para la demo o borrarlo).
+- Mejoras opcionales: registro de las operaciones del SFTP dentro del *chroot*, nombre completo de los Linux en AD (`dNSHostName` sale como `lnx01`), autenticación del portal contra AD y `svc_web`.
+
+---
 
 ### 2026-11-27 · Fuera de horario, con permiso (SFTP, Bareos, portal web, Director en espera y DHCP) · Max (DHCP con Oriol)
 
