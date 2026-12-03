@@ -1,7 +1,9 @@
 # ==========================================================
 # CIBERNOVA - 94. COMPROBAR LAS GPO DE SEGURIDAD (script 05)
 # Dominio: cibernova.local
-# Version: 1.0 (18/11/2026)
+# Version: 1.1 (01/12/2026)
+#   1.1: el segundo cliente se llama BCN-RECEPCION (antes CLI02);
+#        solo cambia el texto de un aviso, no las comprobaciones.
 # ----------------------------------------------------------
 # Solo lee, no cambia nada. Muestra OK / FALLO / INFO por prueba
 # y guarda un informe HTML de cada GPO (evidencia para la memoria).
@@ -93,7 +95,7 @@ Prueba "DC01 aplica GPO_Dominio_CuentasServicio (gpresult)" ($gp -match "GPO_Dom
 Prueba "DC01 aplica GPO_Dominio_Firewall (gpresult)" ($gp -match "GPO_Dominio_Firewall")
 $activo = Get-NetFirewallProfile -PolicyStore ActiveStore
 Info ("Firewall efectivo en este equipo: " + (($activo | ForEach-Object { "$($PSItem.Name)=$($PSItem.Enabled)" }) -join ", "))
-Info "GPO_Equipos_SinCuentasAdm y GPO_Servidores_Auditoria se comprueban en CLI01/CLI02 y FS01/FS02 cuando esten unidos."
+Info "GPO_Equipos_SinCuentasAdm y GPO_Servidores_Auditoria se comprueban en CLI01/BCN-RECEPCION y FS01/FS02 cuando esten unidos."
 
 Write-Host ""
 Write-Host ("Resultado: {0} OK, {1} FALLO" -f $script:ok, $script:fallo) -ForegroundColor White

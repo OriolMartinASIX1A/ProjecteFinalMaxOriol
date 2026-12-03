@@ -33,7 +33,7 @@ Orden seguro: un nodo cada vez, empezando por uno sin la réplica principal, y `
 | 9103/tcp | Almacenamiento de Bareos (trabajo de copia) | 192.168.202.30 |
 | 9103/tcp | Almacenamiento de Bareos (**restauración**: el agente conecta directamente) | 192.168.202.28, 192.168.202.29 |
 
-  Las reglas del 9103 desde .28 y .29 se añadieron durante la prueba PR-06: sin ellas, una restauración desde BKP02 se queda esperando (`waiting for Client to connect to Storage daemon`). Cuando haya agentes en las Windows, añadir también .23–.26 en BKP01 y BKP02.
+  Las reglas del 9103 desde .28 y .29 se añadieron durante la prueba PR-06: sin ellas, una restauración desde BKP02 se queda esperando (`waiting for Client to connect to Storage daemon`). Con los agentes de los Windows se añadieron .25 (FS01) y .23 (DC01) en BKP01 y BKP02 (1–2/12, ver el final del fichero).
 
 - **Kea DHCP en LNX01 y LNX02** (solo en la tarjeta de la red aislada `ens19`):
 
@@ -60,3 +60,18 @@ sudo ufw allow from 192.168.202.31 to any port 9102 proto tcp comment 'Bareos FD
 | 9102/tcp | Agente de Bareos | 192.168.202.30 (Director activo) y 192.168.202.31 (Director en espera) |
 
 - El SFTP con *chroot* usa el 22/tcp que ya estaba abierto a la red del aula: no hace falta ninguna regla nueva.
+
+## Cambios del 1/12 y 2/12/2026 (agentes de Bareos en los Windows)
+
+- **BKP01 y BKP02:** el almacenamiento de Bareos (9103/tcp) admite también a FS01 (.25) y DC01 (.23). El agente conecta él mismo al almacenamiento: sin estas reglas la copia de FS01 se quedó esperando (`[UFW BLOCK] SRC=192.168.202.25 … DPT=9103` en `/var/log/ufw.log`, conexión `SynSent` en FS01). En BKP02 hacen falta para restaurar desde allí.
+
+```bash
+sudo ufw allow from 192.168.202.25 to any port 9103 proto tcp comment 'Bareos SD'
+sudo ufw allow from 192.168.202.23 to any port 9103 proto tcp comment 'Bareos SD'
+```
+
+| Puerto | Servicio | Origen |
+|---|---|---|
+| 9103/tcp | Almacenamiento de Bareos (BKP01 y BKP02) | 192.168.202.28, .29 (Linux), **.25 (FS01)**, **.23 (DC01)**; y .30 en BKP02 (trabajo de copia) |
+
+- FS02 y DC02 no tienen agente, así que no necesitan regla. En los Windows, la regla del 9102 es local (Firewall de Windows) y solo admite .30 y .31: ver `configs/windows/bareos/LEEME-agente-bareos-windows.md`.

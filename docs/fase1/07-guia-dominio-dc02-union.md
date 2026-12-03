@@ -1,11 +1,13 @@
 # CiberNova – Dominio `cibernova.local`: cierre de DC01, montaje de DC02 y unión de todas las máquinas
 
-_Grupo 3 · Max (Linux) y Oriol (Windows) · Versión 1.6 · 19/11/2026_
+_Grupo 3 · Max (Linux) y Oriol (Windows) · Versión 1.7 · 01/12/2026_
 
 > Este documento se entiende solo: se puede pegar en otra IA o seguir en clase sin más explicaciones.
 > Lista completa de tareas de la Fase 1: `docs/gestion/lista-tareas-fase1.md`.
 > Lo que no está confirmado lleva **[PENDIENTE DE CONFIRMAR]**. Las contraseñas **nunca** se escriben aquí: los comandos las piden con `Get-Credential` o de forma interactiva.
 > **Haced captura de cada paso marcado con 📸.** Nombre: `AAAA-MM-DD_sesionXX_maquina_descripcion.png`.
+
+**Cambios de la v1.7 (01/12, Oriol):** el segundo cliente (.33, VMID 133) se llama **`BCN-RECEPCION`** y va a `Equipos\Recepcion` (sustituye a CLI02); CLI01 va a `Equipos\Barcelona`.
 
 **Cambios de la v1.6 (19/11):** lecciones de la promoción real de DC02: credencial en formato UPN (`Administrador@cibernova.local`), quitar el reenviador a DC01 que pone el asistente (y no poner DC02 como reenviador en DC01) y estado: DC02 promovido y comprobado en VirtualBox; falta exportar e importar los dos DC.
 
@@ -38,12 +40,12 @@ _Grupo 3 · Max (Linux) y Oriol (Windows) · Versión 1.6 · 19/11/2026_
 | .30 | BKP01 | Ubuntu 24.04 | Miembro (realmd + SSSD) | Servidores | Max |
 | .31 | BKP02 | Ubuntu 24.04 | Miembro (realmd + SSSD) | Servidores | Max |
 | .32 | CLI01 | Windows 11 | Miembro | Equipos\… [PENDIENTE DE CONFIRMAR sede] | Oriol |
-| .33 | CLI02 | Windows 11 | Miembro | Equipos\… [PENDIENTE DE CONFIRMAR sede] | Oriol |
+| .33 | BCN-RECEPCION | Windows 11 | Miembro | Equipos\Recepcion | Oriol |
 | — | PROC (host Proxmox) | Proxmox VE | **No se une** (propuesta) [PENDIENTE DE CONFIRMAR] | — | — |
 
 **Por qué un solo dominio (resumen para la memoria):** el Anexo I pide una única plantilla, una única estructura de carpetas para las tres sedes y grupos de sede; la redundancia la dan los **dos DC del mismo dominio**, no dos dominios; las sedes se representan con OU (y, si hiciera falta, Sitios de AD); la frontera de seguridad real de AD es el bosque, así que un segundo dominio añade complejidad (confianzas, grupos duplicados, 4 DC) sin aislar de verdad.
 
-**Orden obligatorio:** DC02 promocionado en VirtualBox junto a DC01 → DC01 y DC02 importados en Proxmox → FS01/FS02 → LNX01/LNX02/BKP01/BKP02 → CLI01/CLI02.
+**Orden obligatorio:** DC02 promocionado en VirtualBox junto a DC01 → DC01 y DC02 importados en Proxmox → FS01/FS02 → LNX01/LNX02/BKP01/BKP02 → CLI01/BCN-RECEPCION.
 Sin los DC encendidos en Proxmox no se puede unir nada.
 
 ---
@@ -390,13 +392,13 @@ ssh adm.miguel.torres@cibernova.local@192.168.202.28
 
 **Si el inicio de sesión se rechaza aunque el usuario esté en el grupo:** en Ubuntu 24.04, SSSD aplica por defecto las GPO de inicio de sesión de Windows (`ad_gpo_access_control = enforcing`). Ojo: desde el 18/11 hay GPO de inicio de sesión (`GPO_Dominio_CuentasServicio`, `GPO_Equipos_SinCuentasAdm`). Revisad `sudo journalctl -u sssd -n 50` y, si la causa es la GPO, documentadlo antes de cambiar nada.
 
-### 3.4 Clientes Windows 11: CLI01 y CLI02 (Oriol)
+### 3.4 Clientes Windows 11: CLI01 y BCN-RECEPCION (Oriol)
 
-> **[PENDIENTE DE CONFIRMAR] nombres de los clientes.** El script 03 limitó `recepcion.bcn` al equipo **`BCN-RECEPCION`** (`LogonWorkstations`). Para poder demostrar esa restricción en las pruebas del Anexo I, **uno de los dos clientes debería llamarse `BCN-RECEPCION`** e ir a `Equipos\Recepcion`. Propuesta: CLI01 → `BCN-RECEPCION` (OU Recepcion) y CLI02 → `CLI02` (OU de una sede).
+> **Nombres de los clientes (decidido por Oriol, 30/11):** el script 03 limitó `recepcion.bcn` al equipo **`BCN-RECEPCION`** (`LogonWorkstations`). Para poder demostrar esa restricción y el perfil obligatorio en las pruebas del Anexo I, el segundo cliente (.33, VMID 133) se llama **`BCN-RECEPCION`** y va a `Equipos\Recepcion`; el primero se queda como **`CLI01`** (.32, VMID 132) en `Equipos\Barcelona` [PENDIENTE DE CONFIRMAR la sede]. Alternativa descartada: llamarlo `CLI02` (`recepcion.bcn` no podría iniciar sesión en ningún cliente).
 
-Por cada cliente (ejemplo CLI02, .33):
+Por cada cliente (ejemplo BCN-RECEPCION, .33):
 ```powershell
-Set-TimeZone -Id "Romance Standard Time"; Rename-Computer -NewName CLI02 -Restart
+Set-TimeZone -Id "Romance Standard Time"; Rename-Computer -NewName BCN-RECEPCION -Restart
 ```
 ```powershell
 $if=(Get-NetAdapter | Where-Object Status -eq 'Up').Name; New-NetIPAddress -InterfaceAlias $if -IPAddress 192.168.202.33 -PrefixLength 22 -DefaultGateway 192.168.200.254; Set-DnsClientServerAddress -InterfaceAlias $if -ServerAddresses 192.168.202.23,192.168.202.24
@@ -408,7 +410,7 @@ Add-Computer -DomainName cibernova.local -OUPath "OU=Barcelona,OU=Equipos,OU=Cib
 - Windows 11 debe ser **Pro, Education o Enterprise**: la edición Home no puede unirse a un dominio. Comprobación: `(Get-CimInstance Win32_OperatingSystem).Caption`.
 - **Los clientes se quedan con la IP fija de arriba** (cambio del 27/11): el DHCP (Kea) solo funciona en la red aislada `vmbr1`, para no repartir IP a los equipos del centro (diseño, apartado 3.4).
 
-Comprobación 📸 (`..._cli02_union-dominio.png`, `..._cli02_login-usuario.png`):
+Comprobación 📸 (`..._bcn-recepcion_union-dominio.png`, `..._bcn-recepcion_login-usuario.png`):
 ```powershell
 Test-ComputerSecureChannel; whoami; gpresult /r
 ```
@@ -462,7 +464,7 @@ Resolución de nombres de todo el dominio (desde cualquier máquina Windows unid
 ## 6. Pendiente de confirmar (resumen)
 
 1. Si el host Proxmox (PROC) se une al dominio (propuesta: no).
-2. OU de CLI01 y CLI02, y si uno se llama `BCN-RECEPCION`.
+2. ~~OU de los clientes y si uno se llama `BCN-RECEPCION`~~ (decidido el 30/11: CLI01 en `Equipos\Barcelona` y BCN-RECEPCION en `Equipos\Recepcion`).
 3. Si el rango .23–.33 puede tener DNS sin interceptar (entonces se quitarían los reenviadores). Preguntar al profesorado.
 4. Instalar drivers VirtIO en los dos DC antes de exportar (propuesta).
 5. Windows Server con escritorio o Core en DC02, y recursos de DC02.

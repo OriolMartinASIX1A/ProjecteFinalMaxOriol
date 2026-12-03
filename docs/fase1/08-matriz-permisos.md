@@ -197,4 +197,4 @@ Capturas: `2026-MM-DD_sesionXX_DC01_grupos-nominas.png`, `..._FS01_nominas-segur
 2. En FS01: `powershell -ExecutionPolicy Bypass -File .\06-carpetas-permisos.ps1 -Simular` -> revisar la salida con Max.
 3. En FS01: `powershell -ExecutionPolicy Bypass -File .\06-carpetas-permisos.ps1` (captura).
 4. En FS01 y en FS02: `powershell -ExecutionPolicy Bypass -File .\96-comprobar-carpetas-permisos.ps1` (captura; debe dar 0 errores).
-5. Pruebas 1-8 y 13 del Anexo I desde CLI01/CLI02 cuando estén unidos al dominio (los usuarios cogen los grupos nuevos al volver a iniciar sesión).
+5. Pruebas 1-8 y 13 del Anexo I desde CLI01 y BCN-RECEPCION cuando estén unidos al dominio (los usuarios cogen los grupos nuevos al volver a iniciar sesión).

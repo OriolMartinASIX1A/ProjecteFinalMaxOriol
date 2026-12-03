@@ -2,7 +2,7 @@
 
 **Proyecto:** Plan de modernización tecnológica de CiberNova Solutions
 **Equipo:** Grupo 3 – Max (Linux) · Oriol (Windows)
-**Versión:** 0.17 (borrador) · 30/11/2026, noche (Max) · DNS del dominio en los Linux con `systemd-resolved` y riesgo del nombre de dominio repetido (3.3, 11), SFTP con `G_SFTP` y *chroot* (3.7), prueba del Director en espera y 9102 desde BKP02 (3.10), orden de arranque real y *thin pool* (6, 10), pruebas de caída de DHCP, web y SFTP (7, 9.3) · v0.16 (borrador) · 27/11/2026, noche · **V22 definitiva (fusión del 28/11).** Max: DHCP en red aislada `vmbr1` con Kea HA (3.4, 5), Portal CiberNova como aplicación web y WEB-03 (3.6), SFTP con mismas claves y rsync (3.7), Bareos: calendario, copia a BKP02, PR-06 y Director en espera (3.10, 7, 9), dimensionamiento real (6), riesgos nuevos · v0.15 (borrador) · 27/11/2026 · DHCP en la red aislada `vmbr1` (Oriol; 3.4, 5, 7, riesgos) · v0.14 (borrador) · 27/11/2026 · Ficheros y permisos (Oriol, 26/11): FS01 con prioridad `GlobalLow`, permisos AGDLP aplicados, carpetas personales, cuotas, perfiles móviles en DFS, GPO de unidades y de redirección por grupo (3.8, 8.2) · v0.13 (borrador) · 27/11/2026 · Sesión 4 Linux: conmutación del AG probada y tiempos medidos (3.5, 7, 9.3), Apache en Pacemaker con la VIP (opción A, 3.6), usuario `web_cibernova`, firewall `ufw` en los Linux (3.11) y riesgos nuevos · v0.12 (borrador) · 24/11/2026 · FS02 como segundo servidor del espacio de nombres y DFS-R (un grupo por carpeta, FS01 principal) · v0.11 (24/11): AG `sqlag_cibernova`: autenticación por certificado, *endpoint* `WITNESS` en BKP01, `pacemakerLogin` de mínimo privilegio, VIP .27 con colocación y orden · v0.10 (23/11) · FS01: disco de datos de 150 GB justificado, recursos reales, cuatro recursos compartidos y permisos de recurso frente a NTFS · v0.9 (23/11): Clúster Pacemaker de 3 nodos sin qdevice; fencing con usuario de Proxmox de mínimo privilegio · v0.8 (19/11): BKP02 creada desde la instantánea `base-limpia` (sin SQL Server) · v0.7 (19/11): Los DC no se reenvían entre sí (DC02 promovido) · v0.6 (19/11): Reenviadores corregidos a 8.8.8.8 y 1.1.1.1 · v0.5 (18/11): Datos reales del host, LNX01 en Proxmox, un solo dominio, todas las máquinas en el dominio, configuración del DNS (reenviadores por la intercepción DNS del aula) y GPO de seguridad
+**Versión:** 0.18 (borrador) · 02/12/2026 · Oriol (1/12): clientes también en `vmbr1` con IP de Kea (3.4) · Max (1–2/12): copias de los Windows: FS01 con VSS y `svc_backup`, DC01 con el estado del sistema en un disco propio y copia manual, LocalSystem para restaurar y en DC01, copia de las incrementales a BKP02 (3.10, 6, 9, riesgos) · v0.17 (borrador) · 30/11/2026, noche (Max) · DNS del dominio en los Linux con `systemd-resolved` y riesgo del nombre de dominio repetido (3.3, 11), SFTP con `G_SFTP` y *chroot* (3.7), prueba del Director en espera y 9102 desde BKP02 (3.10), orden de arranque real y *thin pool* (6, 10), pruebas de caída de DHCP, web y SFTP (7, 9.3) · v0.16 (borrador) · 27/11/2026, noche · **V22 definitiva (fusión del 28/11).** Max: DHCP en red aislada `vmbr1` con Kea HA (3.4, 5), Portal CiberNova como aplicación web y WEB-03 (3.6), SFTP con mismas claves y rsync (3.7), Bareos: calendario, copia a BKP02, PR-06 y Director en espera (3.10, 7, 9), dimensionamiento real (6), riesgos nuevos · v0.15 (borrador) · 27/11/2026 · DHCP en la red aislada `vmbr1` (Oriol; 3.4, 5, 7, riesgos) · v0.14 (borrador) · 27/11/2026 · Ficheros y permisos (Oriol, 26/11): FS01 con prioridad `GlobalLow`, permisos AGDLP aplicados, carpetas personales, cuotas, perfiles móviles en DFS, GPO de unidades y de redirección por grupo (3.8, 8.2) · v0.13 (borrador) · 27/11/2026 · Sesión 4 Linux: conmutación del AG probada y tiempos medidos (3.5, 7, 9.3), Apache en Pacemaker con la VIP (opción A, 3.6), usuario `web_cibernova`, firewall `ufw` en los Linux (3.11) y riesgos nuevos · v0.12 (borrador) · 24/11/2026 · FS02 como segundo servidor del espacio de nombres y DFS-R (un grupo por carpeta, FS01 principal) · v0.11 (24/11): AG `sqlag_cibernova`: autenticación por certificado, *endpoint* `WITNESS` en BKP01, `pacemakerLogin` de mínimo privilegio, VIP .27 con colocación y orden · v0.10 (23/11) · FS01: disco de datos de 150 GB justificado, recursos reales, cuatro recursos compartidos y permisos de recurso frente a NTFS · v0.9 (23/11): Clúster Pacemaker de 3 nodos sin qdevice; fencing con usuario de Proxmox de mínimo privilegio · v0.8 (19/11): BKP02 creada desde la instantánea `base-limpia` (sin SQL Server) · v0.7 (19/11): Los DC no se reenvían entre sí (DC02 promovido) · v0.6 (19/11): Reenviadores corregidos a 8.8.8.8 y 1.1.1.1 · v0.5 (18/11): Datos reales del host, LNX01 en Proxmox, un solo dominio, todas las máquinas en el dominio, configuración del DNS (reenviadores por la intercepción DNS del aula) y GPO de seguridad
 
 > Este documento recoge el análisis de necesidades, las decisiones técnicas con sus alternativas y el diseño de la infraestructura de la Fase 1. Es un documento vivo: cada cambio queda registrado en el historial de Git y, si supone un desfase, en la [bitácora](../gestion/bitacora.md).
 
@@ -104,12 +104,12 @@ Instalación: sistema de archivos ext4 sobre el RAID 10 por hardware (`/dev/sda`
 | Alternativa | Por qué no |
 |---|---|
 | Kea en la red del aula con *pool* solo para clientes conocidos (diseño inicial) | Sigue siendo un DHCP en una red compartida y dependía del permiso del profesorado |
-| Clientes CLI01/CLI02 en `vmbr1` con puerta de enlace NAT (VIP 10.10.10.1 en Pacemaker) o tarjetas en `vmbr1` en los DC/FS | Más trabajo y riesgo (DC con dos tarjetas, NAT) para la Fase 1; queda como base de la segmentación de la Fase 3 |
+| Clientes CLI01/BCN-RECEPCION en `vmbr1` con puerta de enlace NAT (VIP 10.10.10.1 en Pacemaker) o tarjetas en `vmbr1` en los DC/FS | Más trabajo y riesgo (DC con dos tarjetas, NAT) para la Fase 1; queda como base de la segmentación de la Fase 3 |
 
 - **Implementación (27/11, Max):** Kea 2.4.1 de Ubuntu (`kea-dhcp4-server` sin paquetes recomendados), escucha **solo en `ens19`**, *pool* 10.10.10.100–200, concesiones de 1 h, solo la opción `domain-name` (red cerrada). **Alta disponibilidad hot-standby**: LNX01 primario, LNX02 en espera; latido cada 10 s y relevo a los 30 s; `max-unacked-clients: 0` (prueba con un solo cliente). Los dos Kea se comunican con el **escuchador HTTP integrado** (8000/tcp en `ens19`), sin `kea-ctrl-agent` (un servicio menos; en Ubuntu pide una contraseña al instalarlo). Fichero: `configs/linux/kea/kea-dhcp4.conf` v1.1.
 - **Kea fuera de Pacemaker:** tiene su propia alta disponibilidad (cada nodo con su servicio y su copia de las concesiones) y no usa la VIP.
 - **Firewall:** 67/udp y 8000/tcp (solo desde el otro nodo) únicamente en `ens19`. Kea recibe el DHCP con *sockets raw*, que `ufw` no filtra: la protección real es que solo escuche en `ens19`.
-- **Clientes:** CLI01 y CLI02 siguen en la red del aula con IP fija (.32, .33) y en el dominio. El DHCP se demuestra con una **VM de prueba** en `vmbr1` (VMID 199 propuesto [PENDIENTE DE CONFIRMAR]), que no se une al dominio (no llega a los DC): **excepción temporal** a la regla de dominio único; se borra después de la prueba.
+- **Clientes:** CLI01 y BCN-RECEPCION siguen en la red del aula con IP fija (.32, .33) y en el dominio. **1/12 (Oriol):** además tienen una segunda tarjeta en `vmbr1` que recibe IP de Kea (10.10.10.100 y .101), sin puerta de enlace ni DNS y sin registro en el DNS del dominio; así el DHCP se demuestra también con equipos del dominio. El DHCP se demuestra con una **VM de prueba** en `vmbr1` (VMID 199 propuesto [PENDIENTE DE CONFIRMAR]), que no se une al dominio (no llega a los DC): **excepción temporal** a la regla de dominio único; se borra después de la prueba.
 - **Procedimiento:** cualquier cambio de red en LNX01/LNX02 se hace con el nodo en `pcs node standby` (incidencia del 27/11: `networkctl reload` reconfiguró `ens18` y borró la VIP durante ≈ 3 s).
 
 ### 3.5 Base de datos: **SQL Server 2025 Enterprise Developer – Always On AG**
@@ -202,6 +202,8 @@ Instalación: sistema de archivos ext4 sobre el RAID 10 por hardware (`/dev/sda`
 - **Copia a BKP02:** pool `Copia-BKP02` y trabajo `copia-a-bkp02` (`PoolUncopiedJobs`).
 - **Director en espera en frío en BKP02 (BKP-05, 27/11, Max):** Director y PostgreSQL instalados y el Director deshabilitado; `bareos-standby-sync.sh` (cron cada 30 min en BKP01) envía `/etc/bareos` y un `pg_dump` del catálogo a `/srv/bareos/standby`. Activación manual (manual de operación). Alternativas: Director en caliente con PostgreSQL replicado (demasiado complejo; dos Directores no pueden trabajar a la vez) y recuperar configuración y catálogo de los volúmenes con `bextract`/`bscan` (último recurso, horas).
 - **Prueba de activación (30/11):** el catálogo de BKP01 usa autenticación `peer` por *socket* (sin contraseña guardada), así que en BKP02 el rol `bareos` se crea sin contraseña; con el volcado de las 19:30, el Director de BKP02 vio los 11 trabajos y los volúmenes de los dos almacenes. **Hallazgo:** el 9102 de los agentes solo admitía BKP01; se abre también desde BKP02 (.31) en LNX01 y LNX02 para que una activación real funcione a la primera (alternativa descartada: abrirlo durante la recuperación). El procedimiento empieza por `dropdb` + carga del volcado más reciente.
+- **Windows (1–2/12, Max):** agente en **FS01** (`D:/datos` con VSS; conserva permisos NTFS y propietario) y en **DC01** (estado del sistema con `wbadmin` en un disco D: de 30 GB y copia de esa carpeta). FS02 no lleva agente (réplica DFS-R de FS01). El agente de Windows abre él mismo la conexión al almacenamiento: 9103 de BKP01 y BKP02 abierto a .25 y .23. Detalle en `configs/windows/bareos/`.
+- **Copia de las incrementales a BKP02 (2/12):** `copia-a-bkp02` solo lee el *pool* `Full`; un segundo trabajo, `copia-a-bkp02-inc`, copia el *pool* `Incremental` con el mismo calendario. Así se cumple la regla 3-2-1 también entre martes y jueves.
 
 ### 3.11 Arquitectura de red: **red plana, sin VLAN (Fase 1)**
 
@@ -253,8 +255,8 @@ flowchart TB
     end
 
     subgraph CLI["Clientes de prueba"]
-        C1["Cliente 1 .32<br/>Windows 11"]
-        C2["Cliente 2 .33<br/>Windows 11"]
+        C1["CLI01 .32<br/>Windows 11"]
+        C2["BCN-RECEPCION .33<br/>Windows 11"]
     end
 
     PVE --- WIN
@@ -301,7 +303,7 @@ Todos los servidores y clientes usan como DNS **.23 y .24** (los DC). Solo los D
 | 192.168.202.30 | bkp01.cibernova.local | Bareos Director + SD, SQL config-only, tercer nodo Pacemaker |
 | 192.168.202.31 | bkp02.cibernova.local | Bareos SD secundario |
 | 192.168.202.32 | cli01.cibernova.local | Cliente Windows 11 (IP fija) |
-| 192.168.202.33 | cli02.cibernova.local | Cliente Windows 11 (IP fija) |
+| 192.168.202.33 | bcn-recepcion.cibernova.local | Cliente Windows 11 de recepción (IP fija) |
 
 Los servidores y los clientes tienen IP estática en la red del aula.
 
@@ -325,7 +327,7 @@ Recursos del host: 2× Xeon E5-2620 v2 (12 núcleos / 24 hilos), 128 GB RAM, 4×
 
 | VM | SO | vCPU | RAM | Disco SO | Disco datos | Orden de arranque |
 |---|---|---|---|---|---|---|
-| DC01 | WS 2025 | 2 | 4 GB | 50 GB | — | 1 |
+| DC01 | WS 2025 | 2 | 4 GB | 50 GB | 30 GB (copias de `wbadmin`, 1/12) | 1 |
 | DC02 | WS 2025 | 2 | 4 GB | 50 GB | — | 2 |
 | BKP01 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | 200 GB | 3 |
 | BKP02 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | 200 GB | 4 |
@@ -334,8 +336,8 @@ Recursos del host: 2× Xeon E5-2620 v2 (12 núcleos / 24 hilos), 128 GB RAM, 4×
 | LNX01 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | — | 7 |
 | LNX02 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | — | 8 |
 | CLI01 | Windows 11 | 2 [PENDIENTE DE CONFIRMAR] | 4 GB | 64 GB | — | 9 |
-| CLI02 (133, hoy `BCN-RECEPCION` [PENDIENTE DE CONFIRMAR]) | Windows 11 | 2 [PENDIENTE DE CONFIRMAR] | 4 GB | 64 GB | — | 10 |
-| **Total** | | **20** | **40 GB** | | **1,83 TiB asignados** (30/11, aviso de LVM) | |
+| BCN-RECEPCION (133) | Windows 11 | 2 [PENDIENTE DE CONFIRMAR] | 4 GB | 64 GB | — | 10 |
+| **Total** | | **20** | **40 GB** | | **1,94 TiB asignados** (1/12, aviso de LVM) | |
 
 - **Valores reales (30/11, `qm list` y creación de cada VM):** todas las VMs tienen **4 GB de RAM**; LNX01 y LNX02 se crearon con **2 vCPU y 4 GB** (no 4 vCPU y 8 GB como proponía el diseño) y los DC tienen un disco de **50 GB**. La tabla se ajusta a los valores reales. Con la carga de laboratorio es suficiente (SQL Server Enterprise Developer funciona con 4 GB); si hiciera falta, se amplía en caliente.
 - RAM: con 40 GB asignados quedan ~88 GB libres para el host y para la Fase 2 (IA) y la Fase 3.
@@ -426,8 +428,8 @@ cibernova.local
 
 | Origen | Método | Frecuencia |
 |---|---|---|
-| DC01, DC02 | `wbadmin start systemstatebackup` programado → Bareos recoge el resultado | Diaria |
-| FS01 (estructura `empresa`) | Agente Bareos con VSS (conserva ACL NTFS) | Incremental diaria, completa semanal |
+| DC01 | `wbadmin start systemstatebackup` en un disco D: propio → Bareos copia `D:\WindowsImageBackup` (trabajo `backup-dc01`) | **A mano** (2/12): antes de intervenciones importantes o del pentest. DC02 tiene AD completo por replicación |
+| FS01 (estructura `empresa`) | Agente Bareos con VSS (conserva ACL NTFS), cuenta `svc_backup` | Completa los martes y incremental los jueves (horario de sesión). FS02 sin agente (réplica DFS-R) |
 | SQL Server | `BACKUP DATABASE` (completa diaria) + `BACKUP LOG` (cada 15 min) desde la réplica secundaria → Bareos | Según tipo |
 | LNX01/02, BKP | `/etc`, `/var/www`, configuración de Kea y Pacemaker | Diaria |
 
@@ -460,7 +462,11 @@ cibernova.local
 
 ### 9.4 Cuenta `svc_backup`
 
-El servicio del agente Bareos en Windows se ejecuta con `svc_backup`, que recibe por GPO el privilegio **"Hacer copias de seguridad de archivos y directorios"** (SeBackupPrivilege) y tiene **denegado el inicio de sesión local y por RDP**. Así lee toda la estructura sin necesidad de permisos NTFS carpeta a carpeta.
+El servicio del agente Bareos de **FS01** se ejecuta con `svc_backup` (Anexo I, apartado 5): está en el grupo local **Operadores de copia de seguridad** de FS01 (privilegios de copia y restauración y uso de VSS) y tiene **denegado el inicio de sesión local y por RDP** (`GPO_Dominio_CuentasServicio`, grupo `G_Cuentas_Servicio`). Así lee toda la estructura sin permisos NTFS carpeta a carpeta.
+
+**Implementado (1–2/12, Max):**
+- Con `svc_backup` las **copias** funcionan, pero las **restauraciones** fallan con «Acceso denegado» (causa probable: el agente pide también el acceso a la auditoría de cada fichero, que exige «Administrar registro de seguridad y auditoría»). **Decisión:** LocalSystem solo mientras dura una restauración, con procedimiento en el manual de operación. Alternativas descartadas: dar ese derecho a `svc_backup` (también permite ver y borrar el registro de seguridad) y LocalSystem siempre (`svc_backup` sin uso, no cumpliría el Anexo). Mejora futura: cuenta gMSA.
+- **DC01 con LocalSystem** (excepción justificada): para usar `svc_backup` en un DC habría que meterla en Operadores de copia de seguridad **del dominio** (vale en todos los DC y permite copiar la base de datos de AD), y su contraseña podría atacarse desde la red; LocalSystem no tiene contraseña y en un DC ya tiene ese acceso.
 
 ---
 
@@ -484,7 +490,10 @@ Los servidores solo pueden estar encendidos en horario de proyecto y el centro p
 | ~~DHCP del aula responde a nuestros clientes~~ | — | — | **Resuelto (27/11):** el DHCP va en la red aislada `vmbr1` |
 | Un cambio de red en un nodo del clúster borra la VIP (`networkctl reload`, `netplan apply`) | **Ocurrido** (27/11, ≈ 3 s sin web) | Medio | Pacemaker la repuso solo. Procedimiento: `pcs node standby` antes de cambiar la red de LNX01/LNX02 |
 | RPO de las copias de 2 a 5 días (máquinas apagadas fuera de sesión) | Cierta | Medio | Copias en horario de sesión; el AG da RPO 0 a la base de datos; documentado como limitación del aula |
-| Sobreasignación del *thin pool* (≈ 1.290 GB asignados el 27/11; **1,83 TiB el 30/11** frente a 1,63 TiB del grupo de volúmenes) | Baja | Alto | Uso real muy inferior; cuotas de FSRM y máximo de volúmenes de Bareos; vigilar `lvs` |
+| Sobreasignación del *thin pool* (≈ 1.290 GB asignados el 27/11; **1,83 TiB el 30/11 y 1,94 TiB el 1/12** con el disco de copias de DC01, frente a 1,63 TiB del grupo de volúmenes) | Baja | Alto | Uso real muy inferior; cuotas de FSRM y máximo de volúmenes de Bareos; vigilar `lvs` |
+| Restauraciones de FS01 con LocalSystem durante la operación (con `svc_backup` fallan) | Cierta | Bajo | Procedimiento en el manual de operación; comprobar la cuenta con `Get-CimInstance` al terminar; mejora futura con gMSA |
+| `svc_backup` en Operadores de copia de seguridad de FS01 (puede leer todos los ficheros) | Baja | Alto | Inicio de sesión interactivo y por RDP denegado, contraseña aleatoria fuera de los documentos; no se usa en los DC |
+| Apagar DC01 durante una copia de `wbadmin` (≈ 2 h) | Media | Bajo | `wbadmin get status` antes de apagar; si se corta, la versión anterior sigue en D: y en Bareos |
 | Copia del SFTP y de la web cada minuto: se pierde lo del último minuto si cae el nodo activo; lo cambiado en el nodo pasivo se sobrescribe | Media | Bajo | RPO de 1 min aceptado; los cambios de la web se hacen siempre en el nodo activo |
 | Conflictos con otros grupos en la red compartida | Baja | Medio | Identificadores propios y unicast |
 | **Otros grupos con el mismo nombre de dominio** (`cibernova.local`) en la red /22 (30/11) | Media | Medio | DNS propio en todas las máquinas (Windows por la tarjeta, Linux con `systemd-resolved`); comprobar la IP del DC en cada unión; NetBIOS repetido posible (desactivarlo en la Fase 3) |
@@ -523,4 +532,5 @@ Los servidores solo pueden estar encendidos en horario de proyecto y el centro p
 - [ ] Decidir el uso de `svc_web` y `svc_bbdd` en los servicios Linux (mínimo privilegio).
 - [x] Contenido web y datos del SFTP iguales en LNX01 y LNX02: rsync cada minuto desde el nodo con la VIP (27/11, Max).
 - [ ] Copia de las VMs (norma 2 del enunciado): no es obligatoria en la Fase 1 y no cabe en `local`; preguntar al profesorado por un disco externo y hacerla antes de la Fase 3 [PENDIENTE DE CONFIRMAR].
-- [ ] Prueba de caída del DHCP (VM de prueba en `vmbr1`) y prueba de activación del Director en BKP02.
+- [x] Prueba de caída del DHCP y prueba de activación del Director en BKP02 (30/11).
+- [x] Agentes de Bareos en FS01 y DC01, con copia, restauración y copia en BKP02 (1–2/12).
