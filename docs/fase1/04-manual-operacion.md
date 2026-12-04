@@ -1,7 +1,7 @@
 # Manual de operación y plan de recuperación – Fase 1
 
 **Grupo 3:** Max (Linux) · Oriol (Windows)
-**Versión:** 1.0 · 03/12/2026 (primera versión: reúne los procedimientos probados del 17/11 al 2/12 que estaban repartidos por la memoria técnica, el diseño y `configs/`) [PENDIENTE DE CONFIRMAR: revisión de Max y Oriol]
+**Versión:** 1.1 · 04/12/2026 (apagado ordenado de los Windows desde dentro antes de `stopall`; un solo trabajo de copia a BKP02; resultados de PR-02 y PR-03; escritorio remoto en los Windows Server) · v1.0 · 03/12/2026 (primera versión: reúne los procedimientos probados del 17/11 al 2/12 que estaban repartidos por la memoria técnica, el diseño y `configs/`). Procedimientos de apagado y copias confirmados por Max el 3–4/12
 
 > **Para quién es:** el equipo de Sistemas de CiberNova (o cualquier técnico que herede la infraestructura). Cada procedimiento dice qué hacer, con qué comando y cómo comprobar que ha funcionado.
 > **Convenciones:** todos los comandos van en una sola línea (al pegar, la barra `\` de continuación da errores). Las contraseñas no aparecen en ningún documento: se escriben a mano cuando el comando las pide. Lo que no se ha probado en el laboratorio va marcado como **[NO PROBADO]**.
@@ -102,11 +102,13 @@ sudo pcs resource cleanup ag_cluster
 wbadmin get status
 ```
 
-3. Clientes primero:
+3. **Los Windows se apagan desde dentro**, en este orden: clientes, FS02, FS01, DC02 y DC01 (escritorio remoto o consola, PowerShell como administrador):
 
-```bash
-qm shutdown 132 && qm shutdown 133
+```powershell
+shutdown /s /t 0
 ```
+
+Comprobar en Proxmox que cada VM queda `stopped` antes de seguir. **Por qué (hallazgo del 4/12):** los Windows no tienen el agente QEMU y no hacen caso a la señal de apagado de Proxmox (`qm shutdown 123` no apagó DC01 en 5 minutos); `stopall` acaba apagándolos a la fuerza al agotar la espera, y al arrancar DC02 y FS01 avisaron de un «apagado inesperado» (evento 6008). En un DC eso puede dañar la base de datos de AD. Mejora: instalar el agente QEMU (`virtio-win-guest-tools`) en los Windows.
 
 4. Parar el clúster desde cualquier nodo Linux (para que apagar la réplica principal no provoque una conmutación):
 
@@ -114,7 +116,7 @@ qm shutdown 132 && qm shutdown 133
 sudo pcs cluster stop --all
 ```
 
-5. Apagar el resto en orden inverso:
+5. Apagar el resto (los Linux; los Windows ya están parados) en orden inverso:
 
 ```bash
 pvesh create /nodes/PROC/stopall --vms 123,124,130,131,125,126,128,129
@@ -272,7 +274,8 @@ Test-ComputerSecureChannel -Repair -Server dc01.cibernova.local -Credential $cre
 | `backup-fs01` | FS01 | `D:/datos` con VSS (conserva las ACL) | Igual |
 | `BackupCatalog` | BKP01 | Catálogo de Bareos | Martes y jueves, después de los clientes |
 | `backup-dc01` | DC01 | Estado del sistema (`D:\WindowsImageBackup`) | **Solo a mano** (apartado 4.3) |
-| `copia-a-bkp02`, `copia-a-bkp02-inc` | BKP01 → BKP02 | Completas e incrementales que aún no tienen copia (regla 3-2-1) | Al final de cada tanda (prioridad 15) |
+| `copia-a-bkp02` | BKP01 → BKP02 | Lo que aún no tiene copia (regla 3-2-1): el *pool* lo pone la programación `CiberNova-Copia` (`Full` martes y jueves, `Incremental` jueves) | Al final de cada tanda (prioridad 15) |
+| `copia-a-bkp02-inc` | — | **Desactivado** (`Enabled = no`, 4/12): duplicaba las copias de `copia-a-bkp02` (la programación ya incluye el *pool* `Incremental`) | — |
 | `bareos-standby-sync` (cron) | BKP01 → BKP02 | `/etc/bareos` y volcado del catálogo para el Director en espera | Cada 30 min |
 
 FS02 no tiene agente: es una réplica de FS01 por DFS-R.
@@ -452,6 +455,8 @@ repadmin /syncall /AdeP
 repadmin /replsummary
 ```
 
+Si al arrancar `repadmin /replsummary` da el error **8524** («error en la consulta DNS»), suele ser que el DC arrancó antes de que respondiera el DNS del otro: comprobar con `Resolve-DnsName <GUID>._msdcs.cibernova.local` y forzar con `repadmin /syncall <DC> /Ade` (pasó el 4/12 en DC01; quedó en 0 errores).
+
 **Nunca** encender una copia antigua de un DC (OVA de VirtualBox, instantánea): provocaría un *USN rollback*.
 
 ### 5.8 R-06 · Se pierde DC01 para siempre [NO PROBADO]
@@ -505,7 +510,7 @@ bcdedit /deletevalue safeboot
 
 ### 5.10 R-08 · Cae FS01
 
-Los clientes pasan a FS02 por las referencias DFS (FS02 es el «último de todos los destinos»). Arrancar FS01 y comprobar que DFS-R vuelve a replicar (`Get-Service DFSR`, destinos `Online`). Mientras FS01 esté caída, nadie debe trabajar directamente en `\\FS01\...` ni en `\\FS02\...`: siempre por `\\cibernova.local\empresa`.
+Los clientes pasan a FS02 por las referencias DFS (FS02 es el «último de todos los destinos»). Mientras el cliente detecta la caída, el Explorador se queda unos 40 s sin responder (probado el 4/12). Arrancar FS01 y comprobar que DFS-R vuelve a replicar (`Get-Service DFSR`, destinos `Online`) y que lo escrito en FS02 llega a FS01. Para que un cliente vuelva a FS01 sin esperar a que caduque la referencia (unos 30 min): Propiedades de la carpeta → DFS → **Borrar historial**. Mientras FS01 esté caída, nadie debe trabajar directamente en `\\FS01\...` ni en `\\FS02\...`: siempre por `\\cibernova.local\empresa`.
 
 ### 5.11 R-09 · Se pierde FS01 para siempre [NO PROBADO]
 
@@ -586,8 +591,8 @@ Fallos parciales del host: un disco del RAID 10 → lo cubre la controladora (ca
 | Director en espera | 30/11 | Activación en BKP02 | 11 trabajos y volúmenes de los dos almacenes visibles |
 | Restauración FS01 | 1/12 | Fichero de `RRHH\Nominas` y de `Comun` con LocalSystem | Mismo SHA-256 y mismos permisos |
 | Restauración DC01 | 2/12 | Fichero de la copia del estado del sistema | SHA-256 idéntico |
-| PR-02 caída de AD/DNS | [PENDIENTE: pruebas del 3/12] | | |
-| PR-03 caída de ficheros | [PENDIENTE: pruebas del 3/12] | | |
+| PR-02 caída de AD/DNS | 4/12 | DC01 apagado con `shutdown /s` | CLI01 inicia sesión con `LOGONSERVER` = `\\DC02`, resuelve DNS y abre DFS; SSSD de LNX01 pasa a dc02; al volver, `repadmin` 0 errores |
+| PR-03 caída de ficheros | 4/12 | FS01 apagado con `shutdown /s` | CLI01 pasa a `\\FS02\Comun$` (≈ 40 s) y crea un fichero en `Intercambio`; al volver FS01, el fichero está replicado y el cliente vuelve a FS01 |
 
 Las capturas de cada prueba están en la memoria del proyecto (`docs/Proyecto-memoria.pdf`).
 

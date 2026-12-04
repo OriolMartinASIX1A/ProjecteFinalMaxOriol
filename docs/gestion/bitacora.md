@@ -48,7 +48,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 |---|---|
 | Planificado | Crear todas las VMs directamente en Proxmox a partir de plantillas (sesión 1, 17/11). |
 | Ocurrido | No se pudo instalar Windows Server en Proxmox. Tras reinstalar Proxmox con otra versión seguía yendo mal, y se pasó a crear las VMs en VirtualBox e importarlas como OVA. |
-| Causa | Imprevisto técnico. **[PENDIENTE DE CONFIRMAR]**: error concreto al instalar Windows Server. |
+| Causa | Imprevisto técnico: las VMs Windows en Proxmox iban muy lentas sin un mensaje de error concreto (no se registró ninguno); se pasó a crearlas en VirtualBox (D-01). |
 | Medidas | Construcción en VirtualBox fuera de horario; importación en Proxmox con disco SATA y red E1000 (procedimiento en la memoria técnica, apartado 2.2). |
 | Impacto | Positivo en tiempo: el trabajo de Windows avanza fuera del aula. Riesgos nuevos: problemas al importar y cuidado especial con los DC. La sesión 1 pasa a dedicarse a importar y comprobar. |
 
@@ -80,7 +80,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 | Ocurrido | El 4/12/2026 es el último día para subir o modificar cosas en el repositorio. Todo lo que tenga que estar en la entrega (documentos, scripts, capturas, bitácora) debe estar subido ese día como muy tarde. |
 | Causa | Fecha de cierre de la entrega (comunicada al equipo). |
 | Medidas | Replanificación del calendario (17/11): todos los servicios, las 15 pruebas del Anexo I, las pruebas de caída y la de restauración pasan a las sesiones 2–6 (hasta el jueves 3/12). El viernes 4/12, fuera de horario: última revisión y subida. Las sesiones 7 y 8 quedan para ensayar la defensa (sin cambios en el repositorio). Opción mixta para Linux (paquetes instalados en casa) para ganar tiempo de laboratorio. Lista de tareas con todos los requisitos del enunciado y del Anexo I (`docs/gestion/lista-tareas-fase1.md`) para no dejarse nada. |
-| Impacto | Alto: se pierden dos sesiones de margen para la entrega. Quedan 5 sesiones (10 h) para todos los servicios y las pruebas. **[PENDIENTE DE CONFIRMAR]** el nuevo calendario por Max y Oriol. |
+| Impacto | Alto: se pierden dos sesiones de margen para la entrega. Quedan 5 sesiones (10 h) para todos los servicios y las pruebas. Nuevo calendario confirmado y en uso (cierre de GitHub el 4/12, defensa el 15/12). |
 
 ### D-05 · DC01 no se importó en la sesión 1
 
@@ -96,31 +96,81 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 
 ## Entradas
 
-### 2026-12-03 · Sesión 6 (pruebas) y documentación final · Max y Oriol
+### 2026-12-04 · Fuera de horario, con permiso del profesorado (copias del jueves, pruebas de caída de AD/DNS y de ficheros) · Max (con Claude)
 
 **Hecho:**
-- Pruebas de verificación del Anexo I y pruebas de caída de AD/DNS (PR-02) y de ficheros (PR-03) con capturas (`2026-12-03_sesion06_*`) [PENDIENTE DE CONFIRMAR: resultado de cada prueba].
-- Prueba 10 (`recepcion.bcn`): Windows 11 sin activar bloquea *Configuración → Personalización*, así que el fondo se cambia por otra vía (Explorador o registro `HKCU`) [PENDIENTE DE CONFIRMAR el método usado y el resultado].
+- Arranque de las diez VM a las 12:50 (`startall`, orden HV-06, clientes incluidos). Trabajo desde el portátil de Max: SSH a LNX01, BKP01 y BKP02, escritorio remoto a DC01, DC02 y FS01, y consolas de Proxmox para CLI01.
+- **Copias automáticas del jueves 3/12 comprobadas** (`list jobs` en BKP01): incrementales de FS01, LNX01, LNX02 y BKP01 (18:30) y catálogo (18:31), todas `T`, con copia en BKP02 📸. **Hallazgo:** cada copia está **dos veces** en BKP02 (ver problemas) → `copia-a-bkp02-inc` desactivado 📸; `status scheduler days=7` con la programación de la semana 📸.
+- **PR-02 · caída de DC01 (13:44–14:02):** con DC01 apagado, `daniel.carrasco` inicia sesión en CLI01 con `LOGONSERVER` = `\\DC02` 📸, el DNS sigue resolviendo (`lnx01`, `bkp02`) 📸 y `\\cibernova.local\empresa\Comun` se abre 📸; en LNX01, SSSD sigue `Online` con dc02 e `id adm.miguel.torres` funciona 📸; DC02 resuelve y detecta la caída (`repadmin`: error 1722) 📸. DC01 arrancado de nuevo: `repadmin /replsummary` con **0 errores** 📸. **PR-02 ✅.**
+- **PR-03 · caída de FS01 (14:06–14:15):** antes, `\\FS01\Comun$` activo en CLI01 📸; con FS01 apagado, el cliente pasa a **`\\FS02\Comun$`** (≈ 40 s con el Explorador sin responder) y `daniel.carrasco` crea `pruebacaidafs01.txt` en `Comun\Intercambio` 📸; al volver FS01, el fichero ya está replicado en FS01 📸 y el cliente vuelve a FS01 📸. Fichero de prueba borrado. **PR-03 ✅.**
+- **Escritorio remoto activado en DC02** (DC01, FS01 y FS02 ya lo tenían). La GPO del firewall ya dejaba pasar el 3389.
+- `daniel.carrasco`: contraseña temporal sin cambio obligatorio para las pruebas (escrita por Max en DC01); al terminar, otra vez con «cambiar la contraseña en el siguiente inicio».
+- Detalle de comandos y horas: memoria técnica, apartado 2.3.13. Capturas con el prefijo `2026-12-04_extra_` (`capturas-2026-12-04.zip`).
+
+**Problemas y soluciones:**
+- **Copias duplicadas en BKP02.** La programación `CiberNova-Copia` ya tiene `Run = Pool=Incremental thu at 18:30`, y el *pool* de la programación manda sobre el del trabajo. Así que `copia-a-bkp02` ya copiaba las incrementales los jueves, y `copia-a-bkp02-inc`, creado el 2/12 con la misma programación, hacía lo mismo a la vez (los dos eligieron las copias 55, 56, 57 y 54). **Corrige el hallazgo del 2/12:** las incrementales que no llegaban a BKP02 eran las lanzadas a mano el 1/12 y el 2/12, que se habrían copiado el jueves siguiente. Explica también los trabajos de control repetidos del 3/12. → `Enabled = no` en `copia-a-bkp02-inc` (copia del fichero en `/root`), `bareos-dir -t` y `reload`.
+- **Error 8524 en la replicación de DC02 hacia DC01** desde la noche anterior, visto antes de apagar DC01. El DNS resolvía bien el GUID de DC02 con los dos servidores: DC01 arrancó antes de que respondiera el DNS de DC02. → `repadmin /syncall DC01 /Ade`: 0 errores. Añadido al plan de recuperación (manual, R-05).
+- **`qm shutdown 123` no apaga DC01:** sin el agente QEMU, Windows no hace caso a la señal de apagado de Proxmox. → Apagado desde dentro (`shutdown /s`). Al entrar en FS01 salió el «Rastreador de eventos de apagado» y DC02 tenía el evento 6008 (apagado inesperado): el `stopall` del 3/12 apagó los Windows a la fuerza. → **Nuevo procedimiento de apagado:** los Windows desde dentro antes de `stopall` (manual 1.1, apartado 2.2; diseño, apartado 10). Mejora: agente QEMU en los Windows.
+- El escritorio remoto a DC02 no conectaba: estaba desactivado en DC02. → Activado (decisión de Max).
+- En la consola noVNC de Proxmox los símbolos que necesitan Mayúsculas (`/`, `:`, `$`) no llegan al Windows → los comandos de CLI01 los escribe Max.
+- `nltest` no existe en el PowerShell de 32 bits → `C:\Windows\Sysnative\nltest.exe`. `ipconfig /flushdns` necesita administrador → se resuelve un nombre nuevo (`bkp02`).
+
+**Decisiones (Max):**
+- **`copia-a-bkp02-inc` desactivado** (no se borra: se conserva el fichero para documentar el hallazgo). Alternativa descartada: dejarlo y solo documentarlo (el doble de espacio en BKP02).
+- **Escritorio remoto activado en DC02** y se mantiene para la demo. Alternativa: desactivarlo al terminar. Riesgo: una vía más de administración de un DC; en la Fase 3, limitarla a un equipo de administración.
+- **OPNsense o pfSense antes del cierre: no** (se confirma la decisión del 3/12). Para filtrar habría que cambiar la IP de todos los servidores y repetir todas las pruebas (7–11 h), no quedan IP libres en el rango y un solo firewall sería un punto único de fallo nuevo. Si se hace en la Fase 3, con OPNsense (diseño 3.11).
+- **Copia de las VMs (HV-09):** valorada la opción de un volumen de copias dentro de `local-lvm` (1.137 GB libres; ≈ 180–250 GB de copias). No se hace hoy: mismo disco que las VMs y *thin pool* ya sobreasignado. Queda en el diseño (pendientes) para antes de la Fase 3.
+
+**Desfase:** No. PR-02 y PR-03, previstas el 3/12, se hacen el 4/12 y entran en la V25 el mismo día del cierre (sin impacto).
+
+**Pendiente:** zona horaria de CLI01 (sigue en UTC+8: `Set-TimeZone -Id "Romance Standard Time"` como administrador) y comprobar BCN-RECEPCION; apagado ordenado (Windows desde dentro, `pcs cluster stop --all` y `stopall`). **Hecho el 4/12:** PDF de la memoria del proyecto (223 páginas, con el Anexo I) y `docs/pruebas-anexo1.pdf` añadidos a la V25.
+
+---
+
+### 2026-12-03 · Sesión 6, alargada después de las 19:00 con permiso del profesorado (pruebas del Anexo I) · Max y Oriol
+
+**Hecho:**
+- Arranque de las diez VM, clientes incluidos: `pvesh create /nodes/PROC/startall --force 1 --vms "123,124,130,131,125,126,128,129,132,133"`. La sesión empezó a las 17:35.
+- **Script `98-pruebas-anexo1.ps1`** (v1.0, preparado el 2/12; v1.1 el 3/12). Hace las pruebas del Anexo I iniciando sesión como cada usuario (`Start-Process -Credential`) y probando la acción en `\\cibernova.local\empresa`: comprueba permisos NTFS, ABE, cuotas y horario reales, no solo las ACL. Cuatro modos: `Preparar` (DC01), `Pruebas` (CLI01), `Auditoria` (FS01) y `Restaurar` (DC01).
+- **DC01 · `-Modo Preparar`:** contraseña temporal (no se guarda) sin «cambiar en el siguiente inicio» en los 12 usuarios de prueba, horario de nerea.ruiz abierto mientras dura la prueba (el original se guarda en `C:\CiberNova-Privado`) y ficheros de partida en Codigo, Nominas y Comercial 📸.
+- **CLI01 · `-Modo Pruebas -IncluirGPO06`** (PowerShell como administrador, sesión de daniel.carrasco): pruebas **1–8, 11–14** y **GPO-06** (`adm.miguel.torres` no puede iniciar sesión en CLI01). Todas con el resultado que pide el Anexo 📸. Detalle en la memoria técnica, apartado 2.12.
+- **Pruebas 9 y 10 a mano:** javier.lozano cambia el fondo en CLI01 y lo conserva en BCN-RECEPCION (perfil móvil); recepcion.bcn cambia el fondo y al volver a entrar ha desaparecido (perfil obligatorio) 📸.
+- **Prueba 15 · FS01 `-Modo Auditoria`:** accesos a `Proyectos\Sanitario` registrados (evento 4663, con fecha, usuario y fichero) 📸.
+- **Unidades y redirección** con daniel.carrasco en CLI01: H:, G:, P: y S: conectadas; Documentos redirigido a `Personales\daniel.carrasco`, con «Siempre disponible sin conexión» (Windows lo activa solo en las carpetas redirigidas) 📸.
+- **DC01 · `-Modo Restaurar`:** horario de nerea.ruiz devuelto, «cambiar la contraseña en el siguiente inicio» en los 12 usuarios de prueba y ficheros `pruebaanexo-*` borrados. Marca también en `adm.miguel.torres` (pendiente desde el 2/12) e `irene.moreno`. Script quitado de NETLOGON.
+- Bareos: `list jobs` con los trabajos de copia a BKP02 de las 18:31 (`T`) 📸.
 - NTP: `w32tm /stripchart /computer:hora.roa.es` desde DC01 funciona; la red del aula deja pasar NTP (a diferencia del DNS).
-- Documentación nueva: **manual de operación y plan de recuperación** (`docs/fase1/04-manual-operacion.md` v1.0), **anexo de necesidades de IA** (`docs/fase1/06-anexo-ia.md` v1.0) y **cinco diagramas** en `docs/diagramas/` (red, redundancia, clúster, copias e identidades, en Mermaid).
+- **Documentación (Max, fuera de horario):** **manual de operación y plan de recuperación** (`docs/fase1/04-manual-operacion.md` v1.0), **anexo de necesidades de IA** (`docs/fase1/06-anexo-ia.md` v1.0) y **cinco diagramas** en `docs/diagramas/` (red, redundancia, clúster, copias e identidades, en Mermaid).
+- Caídas de DC01 (PR-02) y de FS01 (PR-03): no se hicieron el 3/12; hechas el 4/12 (entrada del 4/12).
 
 **Problemas y soluciones:**
 - Problema: tras importar los clientes en Proxmox, BCN-RECEPCION daba «fallo de DHCP» y CLI01 no resolvía nombres → Causa: la importación hace perder la configuración de red (desaparece la puerta de enlace). Solución: volver a poner la configuración de red; en todas las máquinas importadas hizo falta ponerla dos veces.
+- Problema: copiar el script desde el PC del aula a NETLOGON con `net use … /user:CIBERNOVA\Administrador` → contraseña no válida y después «Error de sistema 5» (desde un equipo fuera del dominio, el nombre corto puede resolver a otro `CIBERNOVA` del aula). → Solución: se descargó en DC01 y se copió a NETLOGON desde allí (`Copy-Item` + `Unblock-File`).
+- Problema: en CLI01, desde una PowerShell sin administrador, `Start-Process -Credential` daba «Acceso denegado» (NOLOGON) con todos los usuarios menos el de la sesión; la ventana de prueba se abría y se cerraba. → Solución: ejecutar el modo `Pruebas` desde una PowerShell **como administrador**.
+- Problema: la primera ejecución completa dio **4 líneas en rojo** (pruebas 1, 5, 8 y 14) que eran **fallos de comprobación del script, no de permisos**: en 1 y 8 el detalle dice «Acceso denegado» (llega como `IOException` y el script solo reconocía `UnauthorizedAccessException`); en 5 y 14 la línea anterior demuestra que el usuario no ve la carpeta, pero la comprobación por ruta directa usaba `Test-Path`, que devuelve `True` aunque no se pueda abrir la carpeta. → Solución: **v1.1** (reconoce «denegado» por el mensaje y, por ruta directa, intenta abrir la carpeta). Se deja la ejecución v1.0 como evidencia.
+- Problema: CLI01 tenía una **zona horaria incorrecta** (UTC+8): la prueba 11 marca «01:52» en vez de 18:52 y el CSV sale con fecha del 4/12. No afecta a los resultados (Kerberos usa la hora universal y la prueba 11 queda fuera del horario en los dos casos). → Solución: `Set-TimeZone -Id "Romance Standard Time"`. **4/12:** no se aplicó (el reloj de CLI01 marcaba 20:32 a las 13:32); pendiente, y comprobar BCN-RECEPCION.
+- Hallazgo: a las 18:31, los trabajos de control `copia-a-bkp02` y `copia-a-bkp02-inc` (tipo `c`, 0 ficheros) aparecen unas once veces seguidas. **Revisado el 4/12:** los dos trabajos copiaban lo mismo (copias duplicadas en BKP02); `copia-a-bkp02-inc` desactivado (entrada del 4/12).
 
-**Decisiones (Max):**
+**Decisiones:**
+- **Pruebas con script** (Max): ahorra ≈ 1 h de inicios de sesión, es repetible y deja un CSV con fecha. Alternativas descartadas: todo a mano (no cabía en la sesión); solo comprobar las ACL con el script 96 o «Acceso efectivo» (no prueba ABE, cuotas ni horarios); `Invoke-Command` con cada usuario (habría que darles administración remota). En la defensa las pruebas se harán a mano.
+- **Contraseña temporal y horario de nerea.ruiz abierto durante la prueba** (visto bueno de Max al ejecutarlo): sin ellos, cada usuario pedía el cambio de contraseña y las pruebas 1 y 12 fallarían por la hora (sesión de 17 a 19, horario de becaria de 8 a 15). Todo se deshace con `-Modo Restaurar`.
+- **GPO-06 antes de volver a marcar `adm.miguel.torres`**: con la marca puesta, el inicio de sesión se deniega por la contraseña y no por la GPO, y la prueba no valdría.
+
+**Decisiones del 3/12 (Max, fuera de la sesión):**
 - **VLAN/OPNsense:** el resto de grupos lo ha montado en la Fase 1. No se toca la red antes del cierre del repositorio; se documenta la segmentación como diseño para la Fase 3 (diseño 3.11). Alternativas descartadas: montarlo para la demo del 10/12 (fuera del repositorio y repetir todas las pruebas) y antes del 4/12 (cambiar la IP de todo en un día).
 - Visto bueno a la matriz de permisos y a los scripts 06 v1.3 y 96 v1.2.
 - FS-12: el alta son dos scripts (02 en DC01 y 07 en FS01); unirlos queda como mejora. FS-13: basta con el evento del aviso al 90 %.
 - El host Proxmox no se une al dominio. Ramas de Git y VirtIO descartados antes del cierre (mejoras).
 - Contenedor 199 guardado parado para la demo. `sara.hidalgo` confirmada como usuaria de prueba del SFTP; `G_SFTP` se queda documentado fuera del script 01.
 - RPO de las copias de 2 a 5 días aceptado; objetivos de RTO y dimensionamiento definitivos; detector de anomalías como línea principal de la Fase 2.
-- Volver a marcar «cambiar la contraseña en el siguiente inicio» en `adm.miguel.torres` e `irene.moreno` [PENDIENTE DE CONFIRMAR que se hizo].
+- Volver a marcar «cambiar la contraseña en el siguiente inicio» en `adm.miguel.torres` e `irene.moreno` (hecho con `-Modo Restaurar`).
 
 **Datos confirmados:** defensa el **martes 15/12/2026**; las sesiones del 10/12 y del 15/12 sirven para la demo y la defensa; los permisos fuera de horario del 30/11 al 2/12 los dio Júlia Rosell; clientes con Windows 11 Pro; la ruta por defecto de FS02 funciona.
 
-**Desfase:** D-05 cerrado (causa confirmada).
+**Desfase:** No en las pruebas del Anexo I (hechas el 3/12, como estaba previsto). PR-02 y PR-03 pasan al 4/12 (un día de retraso sin impacto: se suben el mismo día del cierre). D-05 cerrado (causa confirmada).
 
-**Siguiente sesión:** 10/12, ensayo de la demo; 15/12, defensa.
+**Siguiente:**
+- V25 y subida a GitHub el 4/12 (cierre). Ensayo de la demo el 10/12 y defensa el 15/12.
 
 ---
 
@@ -135,7 +185,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 - **Restauración de DC01:** fichero `Catalog/GlobalCatalog` restaurado en `D:/RestauracionPrueba` (trabajo 53, `T`, 8.312 bytes): huella SHA-256 idéntica a la del original 📸. Carpeta de prueba borrada. La restauración del estado del sistema (AD) no se ejecuta sobre el entorno en marcha: necesita arrancar el DC en modo DSRM y queda como procedimiento en el plan de recuperación.
 - **Copia de las incrementales a BKP02:** el trabajo `copia-a-bkp02` tiene `Pool = Full` y solo copiaba las copias completas (ver hallazgo). Nuevo trabajo **`copia-a-bkp02-inc`** (`Pool = Incremental`, mismo calendario `CiberNova-Copia` y prioridad 15); lanzado una vez: incrementales 29, 31, 32 y 35 de FS01 copiadas a BKP02 (46, 48, 50 y 52, tipo C), junto con las de los Linux que faltaban 📸.
 - **DOM-02 · inicio de sesión en Linux:** con las contraseñas iniciales del script de altas (`C:\CiberNova-Privado\CredencialesIniciales.xml`, cifradas con DPAPI, copiadas al portapapeles sin mostrarlas) y sin la marca de «cambiar en el siguiente inicio» para la prueba. `adm.miguel.torres` (de `G_Admin_Sistemas`) entra en LNX01 por SSH; `id` muestra `g_admin_sistemas@cibernova.local` y `sudo -l` da `(ALL : ALL) ALL` 📸. `irene.moreno` (RRHH), con su contraseña correcta, es rechazada (`Connection closed`) 📸. En el registro: `pam_sss(sshd:auth): authentication success` y `pam_sss(sshd:account): Access denied … (Permission denied)`: la contraseña era correcta y el rechazo es por el grupo 📸. **DOM-02 completo.**
-- Capturas con el prefijo `2026-12-02_sesion05b_` [PENDIENTE DE CONFIRMAR el prefijo].
+- Capturas con el prefijo `2026-12-02_sesion05b_` (confirmado el 3/12).
 
 **Problemas y soluciones:**
 - Problema: al arrancar, el agente de FS01 seguía con LocalSystem. El 1/12 la lista de `services.msc` mostraba `svc_backup`, pero era un dato viejo de esa ventana (no se actualiza sola) y el cambio no se había guardado. → Solución: volver a poner la cuenta y comprobar siempre con `Get-CimInstance Win32_Service -Filter "Name='Bareos-fd'" | Select-Object StartName, State`, y reiniciar el servicio (la cuenta nueva solo se usa al arrancar).
@@ -150,7 +200,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 **Desfase:** No.
 
 **Pendiente:**
-- Volver a marcar «cambiar la contraseña en el siguiente inicio» en `adm.miguel.torres` e `irene.moreno` (Anexo I, apartado 6) [PENDIENTE DE CONFIRMAR].
+- Volver a marcar «cambiar la contraseña en el siguiente inicio» en `adm.miguel.torres` e `irene.moreno` (Anexo I, apartado 6). **Hecho el 3/12** con `-Modo Restaurar` del script 98.
 - Procedimientos en el manual de operación (DOC-04): restauración en FS01 (LocalSystem mientras dura), copia manual de DC01, comprobación de la cuenta del agente y de `wbadmin get status` antes de apagar.
 - Pasar la contraseña de `svc_backup` a un gestor de contraseñas.
 
@@ -196,12 +246,12 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 
 **Hecho:**
 - **Nombre del segundo cliente (decisión de Oriol, 30/11): `BCN-RECEPCION`** (VMID 133, .33) en `Equipos\Recepcion`, en lugar de CLI02. El script 03 limita `recepcion.bcn` a ese equipo (`LogonWorkstations`): con otro nombre no podría iniciar sesión en ningún cliente y no se podrían hacer la prueba 10 ni el perfil obligatorio. CLI01 (VMID 132, .32) va a `Equipos\Barcelona`. Cambiado CLI02 por BCN-RECEPCION en todos los documentos (guía 07 v1.7, diseño, memoria técnica, lista de tareas, matriz de permisos, calendario) y en el script 94 (v1.1, solo el texto de un aviso).
-- **Instalación de los clientes (30/11):** en Proxmox, la ISO de Windows 11 (compilación 26300) no llegaba a arrancar el instalador: con UEFI se quedaba tras «Press any key» (con y sin arranque seguro) y con BIOS clásica se quedaba en el logo. En VirtualBox arrancaba bien, así que **se instalaron en VirtualBox** (mismo método que los servidores): BIOS clásica, 2 vCPU, 4 GB, disco de 64 GB, sin red durante la instalación. La comprobación de requisitos de Windows 11 se saltó con las claves `LabConfig` (`BypassSecureBootCheck` y `BypassTPMCheck`). Edición Pro [PENDIENTE DE CONFIRMAR; no es Home, porque se unieron al dominio]. Cuenta local de emergencia `admincibernova` con contraseña distinta en cada equipo.
+- **Instalación de los clientes (30/11):** en Proxmox, la ISO de Windows 11 (compilación 26300) no llegaba a arrancar el instalador: con UEFI se quedaba tras «Press any key» (con y sin arranque seguro) y con BIOS clásica se quedaba en el logo. En VirtualBox arrancaba bien, así que **se instalaron en VirtualBox** (mismo método que los servidores): BIOS clásica, 2 vCPU, 4 GB, disco de 64 GB, sin red durante la instalación. La comprobación de requisitos de Windows 11 se saltó con las claves `LabConfig` (`BypassSecureBootCheck` y `BypassTPMCheck`). Edición **Windows 11 Pro** (confirmado el 3/12). Cuenta local de emergencia `admincibernova` con contraseña distinta en cada equipo.
 - **Unión al dominio desde VirtualBox** (red en puente hacia los DC de Proxmox). CLI01 se unió antes de crear su cuenta y cayó en `Computers` → movida a `Equipos\Barcelona` (`Move-ADObject`); la cuenta de BCN-RECEPCION se creó antes en `Equipos\Recepcion` 📸.
 - **Importación en Proxmox (1/12):** OVA de los dos clientes importadas como VMID 132 y 133; IP fija otra vez (tarjeta nueva): .32 y .33, máscara /22, puerta .200.254, DNS .23 y .24. Comprobado en DC01: las dos cuentas en su OU, `cli01` → .32, `bcn-recepcion` → .33, sin rastro de CLI02, y `recepcion.bcn` solo en BCN-RECEPCION 📸. Las copias de VirtualBox ya no se encienden (mismo nombre e IP en el dominio).
-- **Incidencias tras importar:** BCN-RECEPCION daba «fallo de DHCP» con la IP .33 bien puesta y CLI01 hacía `ping` a 8.8.8.8 pero no resolvía nombres. Las dos se resolvieron [PENDIENTE DE CONFIRMAR la causa y la solución de cada una].
+- **Incidencias tras importar:** BCN-RECEPCION daba «fallo de DHCP» con la IP .33 bien puesta y CLI01 hacía `ping` a 8.8.8.8 pero no resolvía nombres. **Causa (Oriol, confirmado el 3/12):** al importar en Proxmox se pierde la configuración de red (la tarjeta es nueva) y desaparece la puerta de enlace; hubo que poner la configuración de red dos veces. Arreglado.
 - **DHCP en los clientes (1/12):** segunda tarjeta E1000 en `vmbr1` (`qm set 132/133 --net1 e1000,bridge=vmbr1`) 📸; reciben de Kea **10.10.10.100** (CLI01) y **10.10.10.101** (BCN-RECEPCION), sin puerta de enlace ni DNS (Kea solo envía `domain-name`) 📸. En esa tarjeta se desmarca «Registrar en DNS las direcciones de esta conexión»: comprobado en DC01 que `cli01` y `bcn-recepcion` solo apuntan a .32 y .33 📸.
-- **Perfil obligatorio de `recepcion.bcn` (1/12, GPO-03):** `ProfilePath` = `\\cibernova.local\empresa\Perfiles\recepcion.bcn` 📸; contraseña nueva (la primera la rechazó la directiva: 12 caracteres, complejidad y sin partes del nombre de la cuenta); primer inicio de sesión en BCN-RECEPCION → carpeta `recepcion.bcn.V6` en FS01; en FS01: propiedad de Administradores, `NTUSER.DAT` → **`NTUSER.MAN`** 📸 y permisos SYSTEM y Administradores CT, `recepcion.bcn` solo lectura (RX), propietario Administradores en los 145 ficheros 📸; copia local del perfil borrada en BCN-RECEPCION 📸. **Prueba 10 del Anexo I** [PENDIENTE DE CONFIRMAR el resultado].
+- **Perfil obligatorio de `recepcion.bcn` (1/12, GPO-03):** `ProfilePath` = `\\cibernova.local\empresa\Perfiles\recepcion.bcn` 📸; contraseña nueva (la primera la rechazó la directiva: 12 caracteres, complejidad y sin partes del nombre de la cuenta); primer inicio de sesión en BCN-RECEPCION → carpeta `recepcion.bcn.V6` en FS01; en FS01: propiedad de Administradores, `NTUSER.DAT` → **`NTUSER.MAN`** 📸 y permisos SYSTEM y Administradores CT, `recepcion.bcn` solo lectura (RX), propietario Administradores en los 145 ficheros 📸; copia local del perfil borrada en BCN-RECEPCION 📸. **Prueba 10 del Anexo I:** superada el 3/12 (ver la entrada de ese día).
 - **Incidencias del perfil:** `Rename-Item` y `icacls` daban «Acceso denegado» en `NTUSER.DAT` (el fichero era solo del usuario) → `takeown /f ... /a` sobre el fichero; `icacls /setowner` no pudo con 77 ficheros del usuario → `takeown /r /a` en toda la carpeta (comprobado: 0 ficheros sin Administradores como propietario). El primer borrado de la copia local no se aplicó; repetido y comprobado vacío.
 
 **Decisiones:**
@@ -224,14 +274,14 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 - **Orden de arranque (HV-06):** `--startup order=N,up=S` en las ocho VMs de servidor (DC01 1/60 s, DC02 2/60, BKP01 3/20, BKP02 4/20, FS01 5/30, FS02 6/30, LNX01 7/15, LNX02 8/15) y `onboot 0` 📸. Arranque con `pvesh create /nodes/PROC/startall --force 1 --vms …` y apagado en orden inverso con `stopall` (antes, `pcs cluster stop --all`). Los clientes se añadirán al final.
 - **BKP-05 · prueba de activación del Director en BKP02:** copia de seguridad de `/etc/bareos` de BKP02; `bareos-dir.d` y `bconsole.conf` de `/srv/bareos/standby`; rol `bareos` y BD `bareos` (`SQL_ASCII`, `C`) en el PostgreSQL de BKP02; volcado del catálogo de las 19:30 cargado: **11 trabajos** (igual que BKP01). Director arrancado (sin habilitar): `list jobs` y `list volumes` con `Full-0001`, `Incremental-0003` (BKP01) y `CopiaBKP02-0002` (BKP02) 📸. Parado enseguida (tenía programadas las copias del 1/12 16:45).
 - **PR-05 · caída del DHCP:** contenedor LXC 199 (`dhcp-prueba`, Debian 12, 256 MB, 2 GB, sin privilegios, solo en `vmbr1`, fuera del dominio) → **10.10.10.100**; la concesión aparece en `kea-leases4.csv` de LNX01 y LNX02 📸. Kea parado en LNX01 → `dhclient`: `DHCPACK of 10.10.10.100 from 10.10.10.29` (misma IP, la da LNX02) y LNX02 en `partner-down` 📸. Kea arrancado en LNX01 → `ready` → los dos `hot-standby` 📸. **DHCP-02 completo.**
-- **SFTP con *chroot* (SFTP-01, SFTP-02):** grupo **`G_SFTP`** en AD (`OU=Grupos`) con `sara.hidalgo` como usuaria de prueba [PENDIENTE DE CONFIRMAR]; `realm permit -g g_sftp@cibernova.local` en LNX01 y LNX02; `/etc/ssh/sshd_config.d/60-sftp-cibernova.conf` (`Match Group`, `ChrootDirectory /srv/sftp/%u`, `ForceCommand internal-sftp -l INFO`, sin TTY ni redirecciones; `sshd -t` correcto); `/srv/sftp/sara.hidalgo@cibernova.local` (root 755) con `datos` (sara 700), creada en el nodo activo y copiada por `sftp-sync` con el mismo dueño 📸. Pruebas por la VIP: `ssh` → `This service allows sftp connections only.`; `sftp` → `pwd` = `/`, subida a `datos`, `cd /etc` → `No such file or directory` 📸; fichero copiado a LNX02 y accesos en el registro 📸.
+- **SFTP con *chroot* (SFTP-01, SFTP-02):** grupo **`G_SFTP`** en AD (`OU=Grupos`) con `sara.hidalgo` como usuaria de prueba (confirmada el 3/12); `realm permit -g g_sftp@cibernova.local` en LNX01 y LNX02; `/etc/ssh/sshd_config.d/60-sftp-cibernova.conf` (`Match Group`, `ChrootDirectory /srv/sftp/%u`, `ForceCommand internal-sftp -l INFO`, sin TTY ni redirecciones; `sshd -t` correcto); `/srv/sftp/sara.hidalgo@cibernova.local` (root 755) con `datos` (sara 700), creada en el nodo activo y copiada por `sftp-sync` con el mismo dueño 📸. Pruebas por la VIP: `ssh` → `This service allows sftp connections only.`; `sftp` → `pwd` = `/`, subida a `datos`, `cd /etc` → `No such file or directory` 📸; fichero copiado a LNX02 y accesos en el registro 📸.
 - **PR-04 · caída real del nodo con la VIP (web + SFTP):** bucle de `curl` cada segundo al portal desde PROC y `qm stop 128` con LNX01 principal. Último `200` a las 20:37:33 y primero de nuevo a las 20:38:16: **≈ 43 s sin servicio** 📸. LNX02 queda con la principal, la VIP y Apache; LNX01 vuelve sola (*fencing*) como secundaria 📸. El SFTP de sara sigue por la .27 sin aviso de huella y con su fichero 📸. Kea vuelve solo a `hot-standby` en los dos 📸. **PR-04 completa** (BBDD el 26/11; web y SFTP hoy).
 - Capturas con el prefijo `2026-11-30_extra_` (apartado 18 de la memoria).
 
 **Problemas y soluciones:**
 - Problema: FS01 tenía la IP del DHCP del aula (192.168.200.52, con los DNS del proveedor) y `Test-ComputerSecureChannel` devolvía `False`. → Solución: IP fija (por PowerShell, porque la ventana no llegó a aplicarse). Con el DNS y la hora correctos (0,04 s con DC01) seguía en `False`: la contraseña de la cuenta de equipo se había desincronizado tras la exportación e importación. `Test-ComputerSecureChannel -Repair -Server dc01.cibernova.local` → `True`.
 - Problema: `Get-Credential` no abría la ventana para la credencial en la consola de FS01 (*"el argumento … es nulo"*, igual que el 23/11). → Solución: credencial pedida en la consola con `Read-Host -AsSecureString` y `New-Object PSCredential`.
-- Problema: FS02 no tenía puerta de enlace. → Solución: `New-NetRoute -DestinationPrefix 0.0.0.0/0 -NextHop 192.168.200.254` [PENDIENTE DE CONFIRMAR que se aplicó].
+- Problema: FS02 no tenía puerta de enlace. → Solución: `New-NetRoute -DestinationPrefix 0.0.0.0/0 -NextHop 192.168.200.254` (funciona, confirmado el 3/12).
 - **Hallazgos de la prueba del Director en BKP02:** (1) el catálogo de BKP01 usa autenticación `peer` por *socket* (`dbpassword = ""`): el rol `bareos` se crea sin contraseña; (2) desde BKP02, `status client=lnx01-fd` → `Failed to connect`: el 9102 de los agentes solo admitía .30. Solución (Max, opción A): 9102 abierto en LNX01 y LNX02 también desde .31; comprobado desde BKP02.
 - Problema: la primera unión del grupo `G_SFTP` no se aplicó (`getent` aún no veía el grupo recién creado y la cadena `&&` se paró sin salida). → Solución: repetir tras `sss_cache -E`.
 - **Hallazgo SFTP:** con *cambiar la contraseña en el siguiente inicio de sesión*, la cuenta se autentica pero no puede cambiarla (`Password expired` + `PTY allocation request failed`): una cuenta solo SFTP no tiene terminal. Solución: `Set-ADUser -ChangePasswordAtLogon $false` y contraseña puesta desde AD. Procedimiento de alta para el manual de operación.
@@ -292,7 +342,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 **Decisiones (ver diseño y `decisiones-fase1.md`):**
 - **SFTP:** usuarios del dominio (se espera al dominio) y datos con rsync cada minuto desde el nodo con la VIP (RPO 1 min). Alternativas: DRBD, lsyncd.
 - **Bareos** con catálogo PostgreSQL local en BKP01 y disco de 200 GB por almacenamiento.
-- **Calendario de copias en horario de sesión** (Max: martes 16:45, jueves 18:30) [PENDIENTE DE CONFIRMAR con Oriol: RPO de 2 a 5 días]. Los martes no se apaga antes de las 16:55.
+- **Calendario de copias en horario de sesión** (Max: martes 16:45, jueves 18:30) (RPO de 2 a 5 días aceptado por Max el 3/12 como limitación del aula). Los martes no se apaga antes de las 16:55.
 - **Web interna y sencilla: Portal CiberNova** (Max). Alternativas: Moodle, WordPress/Joomla (sin SQL Server), web estática. Sin inicio de sesión propio: autenticación contra el AD desde Apache cuando estén los DC.
 - **WEB-03 con rsync desde el nodo activo** (Max). Alternativas: `git pull`, copia a mano.
 - **DHCP en red aislada `vmbr1`** (Oriol), clientes CLI01 y BCN-RECEPCION en la red del aula con IP fija; la VM de prueba del DHCP es una excepción temporal a la regla de dominio único. **Subred 10.10.10.0/24** aceptada por Max. Kea fuera de Pacemaker (tiene su propia alta disponibilidad).
@@ -300,7 +350,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 - **HV-09 (copia de las VMs):** no es obligatoria en la Fase 1 (la norma 2 la pide sobre todo antes del pentest) y no cabe en `local`. Pendiente de preguntar por un disco externo.
 
 **Pendiente:**
-- Prueba de caída del DHCP con una VM de prueba en `vmbr1` (VMID 199 propuesto [PENDIENTE DE CONFIRMAR]); el lunes no es sesión (pedir permiso).
+- Prueba de caída del DHCP con una VM de prueba en `vmbr1` (VMID 199; hecho el 30/11 con un contenedor y guardado parado para la demo, 3/12); el lunes no es sesión (pedir permiso).
 - Prueba de activación del Director en BKP02 y procedimiento en el manual de operación.
 - sshd con *chroot* para el SFTP, `realm join`, `svc_web`, autenticación del portal contra el AD y orden de arranque: cuando las Windows estén en Proxmox.
 
@@ -404,7 +454,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 - **Apache con la VIP, un solo Apache activo (opción A, Max).** Alternativas: (B) Apache clonado en los dos nodos → descartada: más reglas y dos Apache que vigilar para ganar ≈ 1 s (Apache solo tarda 1 s en arrancar de los 35 s de la conmutación); (C) Apache fuera de Pacemaker → descartada: Pacemaker no detectaría un Apache caído y la VIP podría quedarse en un nodo sin web. Agente `ocf:heartbeat:apache` en vez de `systemd:apache2` porque comprueba que Apache responde, no solo que el proceso existe. PHP-FPM se queda activo en los dos nodos para que esté listo tras una conmutación.
 - **Usuario de SQL `web_cibernova`** con permisos mínimos (Max), en vez de `sa`. Se crea en las dos réplicas con el mismo SID porque los *logins* no viajan con el AG y, si no coincidieran, el usuario de la base de datos quedaría huérfano tras una conmutación. Mejora prevista: `svc_web` del dominio cuando estén los DC en Proxmox.
 - **Credenciales de la web fuera de la carpeta web** (`/etc/cibernova/web.ini`). **Riesgo aceptado:** `TrustServerCertificate=yes` porque el certificado de SQL Server es autofirmado (Fase 3: certificado propio), igual que `ssl_insecure` en `fence_pve`.
-- **Firewall de los Linux con `ufw`** (decisión del 16/11: red plana con firewall en cada servidor). Se valoró usar **OPNsense**: no sustituye al firewall de cada servidor (solo filtra el tráfico que pasa a través de él, y en la red plana los servidores hablan directamente), necesitaría segmentar la red (VLAN o `vmbr1`), cambiar la IP de todas las VMs y 2 VMs en HA con unas 3 direcciones más del aula, que no quedan libres (.23–.33 asignadas). Se mantiene para la Fase 3 como remedio de «red sin segmentar» [PENDIENTE DE CONFIRMAR si lo pidió el profesorado]. Alternativas también descartadas: `nftables` a mano (más fácil equivocarse) y abrir el 1433 a toda la red. Se activa de nodo en nodo, empezando por un nodo sin la réplica principal, para que un error en las reglas de Corosync no corte el servicio.
+- **Firewall de los Linux con `ufw`** (decisión del 16/11: red plana con firewall en cada servidor). Se valoró usar **OPNsense**: no sustituye al firewall de cada servidor (solo filtra el tráfico que pasa a través de él, y en la red plana los servidores hablan directamente); necesitaría segmentar la red (VLAN o `vmbr1`), cambiar la IP de todas las VMs y 2 VMs en HA con unas 3 direcciones más del aula, que no quedan libres (.23–.33 asignadas). Se mantiene para la Fase 3 como remedio de «red sin segmentar» (3/12: el resto de grupos lo montó en la Fase 1; el grupo decide no tocar la red antes del cierre y dejarlo diseñado para la Fase 3). Alternativas también descartadas: `nftables` a mano (más fácil equivocarse) y abrir el 1433 a toda la red. Se activa de nodo en nodo, empezando por un nodo sin la réplica principal, para que un error en las reglas de Corosync no corte el servicio.
 
 **Tiempos medidos (para el RTO/RPO del diseño):**
 
@@ -618,10 +668,10 @@ Servidor encendido fuera de horario con permiso del profesor (confirmado por Max
 
 **Problemas y soluciones:**
 - Problema: los 3 commits de Claude en GitHub (`a944e29`, `b8f2515`, `13d9b30`) tienen como autor `Claude <noreply@anthropic.com>` y las líneas `Co-Authored-By`/`Claude-Session`; se hicieron antes de la regla de autoría del 18/11. → Solución: **no se reescribe el historial** (obligaría a forzar el push en el repositorio de Oriol y podría romper su copia). Queda registrado aquí y todos los commits nuevos se firman como `paeplook` (Max) u `OriolMartinASIX1A` (Oriol), sin esas líneas.
-- Problema: GitHub va por la V11 (17/11); la V12 y la V13 no están subidas, y el enunciado valora que la documentación sea "viva". → Propuesta: subir la V13 en cuanto Max dé permiso y, a partir de ahí, **un commit por sesión como mínimo** [PENDIENTE DE CONFIRMAR].
-- Problema: las carpetas `scripts/linux/`, `configs/linux/`, `configs/windows/` y `docs/diagramas/` están vacías; el trabajo Linux solo está descrito en la memoria. → Propuesta: versionar los ficheros reales (netplan de cada VM, `sources.list.d` de Microsoft, script de personalización de clones) [PENDIENTE DE CONFIRMAR].
-- Problema: no existen todavía tres entregables del enunciado: **diagramas**, **manual de operación y plan de recuperación** y **anexo de necesidades de IA** (DOC-01, DOC-04, DOC-06). → Propuesta: adelantar los diagramas y el anexo de IA a esta semana, porque no necesitan las máquinas [PENDIENTE DE CONFIRMAR].
-- Problema: las sesiones 3–5 (6 h) concentran casi todo el trabajo Linux (Pacemaker, `fence_pve`, AG con réplica de configuración y VIP, Apache/PHP-FPM, SFTP, Kea HA y Bareos). → Propuesta: preparar en casa los ficheros de configuración y versionarlos en `configs/linux/`, y dejar escrito en el diseño el orden de recorte del plan B [PENDIENTE DE CONFIRMAR].
+- Problema: GitHub va por la V11 (17/11); la V12 y la V13 no están subidas, y el enunciado valora que la documentación sea "viva". → Propuesta: subir la V13 en cuanto Max dé permiso y, a partir de ahí, **un commit por sesión como mínimo**. Adoptado: un paquete y un commit por versión (ver VERSION.md).
+- Problema: las carpetas `scripts/linux/`, `configs/linux/`, `configs/windows/` y `docs/diagramas/` están vacías; el trabajo Linux solo está descrito en la memoria. → **Hecho:** `configs/linux/`, `scripts/linux/` y `docs/diagramas/` tienen contenido (desde la V21). Propuesta original: versionar los ficheros reales (netplan de cada VM, `sources.list.d` de Microsoft, script de personalización de clones).
+- Problema: no existen todavía tres entregables del enunciado: **diagramas**, **manual de operación y plan de recuperación** y **anexo de necesidades de IA** (DOC-01, DOC-04, DOC-06). → **Hecho el 3/12:** diagramas (`docs/diagramas/`), manual de operación (`04-manual-operacion.md`) y anexo de IA (`06-anexo-ia.md`). Propuesta original: adelantar los diagramas y el anexo de IA a esta semana, porque no necesitan las máquinas.
+- Problema: las sesiones 3–5 (6 h) concentran casi todo el trabajo Linux (Pacemaker, `fence_pve`, AG con réplica de configuración y VIP, Apache/PHP-FPM, SFTP, Kea HA y Bareos). → **Hecho:** los ficheros de configuración se prepararon en casa y se versionaron en `configs/linux/`, y el trabajo Linux se adelantó a las tardes del 23 al 30/11. El plan B no hizo falta: las conmutaciones automáticas funcionaron (punto de control del 1/12 cumplido el 26/11).
 
 **Decisiones:**
 - **DC02 se instala y se promociona en VirtualBox** (Max, 19/11), en el mismo equipo que DC01 y con adaptador puente; después se exportan los dos DC y se importan en Proxmox (VMID 123 y 124). Alternativa descartada: promocionar en Proxmox, porque obliga a importar antes DC01 (D-05) y gasta tiempo de sesión. Condiciones: DC02 nunca clonado de DC01; las copias de VirtualBox no se vuelven a encender tras exportar (*USN rollback*); en Proxmox hay que volver a poner las IP y arrancar primero DC01. **Confirmado con Oriol el 19/11** (Max): guía 07 → **v1.5** (apartado 2 reescrito: DC02 en VirtualBox, exportación e importación de los dos DC) y sesión 2 del calendario actualizada.
@@ -682,14 +732,14 @@ Servidor encendido fuera de horario con permiso del profesor (confirmado por Max
 - **Comprobaciones del host** (capturas `proxmox_*`):
   - `lsblk`: un único disco `sda` de 1,6 TB → **RAID 10 por hardware confirmado**. LVM con `pve-root` (96 GB, ext4), `pve-swap` (8 GB) y **thin pool `pve-data` de 1,5 TB**.
   - `pvesm status`: `local` (directorio, 98 GB, 69 % usado, unos 24 GB libres) y `local-lvm` (**LVM-thin**, 1,5 TB, 6 % usado).
-  - `ip -br link`: **solo `nic0` UP**; `nic1`–`nic3` DOWN (sin cable). Existe un `vmbr1` sin IP ni tarjeta física (origen **[PENDIENTE DE CONFIRMAR]**).
+  - `ip -br link`: **solo `nic0` UP**; `nic1`–`nic3` DOWN (sin cable). Existe un `vmbr1` sin IP ni tarjeta física (venía creado por defecto en Proxmox; confirmado por Oriol el 27/11; desde el 27/11 se usa para la red aislada del DHCP).
   - `ip -br addr`: `vmbr0` = **192.168.202.3/22** (máscara correcta).
   - `pveversion`: pve-manager 9.2.21, kernel 7.0.14-25-pve.
   - `pveperf /var/lib/vz`: **FSYNCS/SECOND 2235,82**, lecturas 395 MB/s, DNS EXT 396 ms. La caché de la controladora funciona.
 - **VMs antiguas borradas** (100–107: WindSRV1, WindSRV2, UbuntSRV, USRVWEB01 = "WEB01", USRVWEB02, USRVDB01, USRVDB02, W2022P). Eran pruebas vacías, sin protección, plantillas ni instantáneas. Comando: `qm destroy <ID> --purge --destroy-unreferenced-disks 1`. Capturas de antes y después.
 - **LNX01 importada en Proxmox (VMID 128)**: OVA subida por la web (*local → Import → Upload*, hash *None*, 1,81 GiB). El asistente de importación falló y se importó a mano. Configuración: 2 núcleos `host`, 4 GB, `scsi0` 60 GB en `local-lvm` (VirtIO SCSI single, iothread), red VirtIO en `vmbr0`, agente QEMU activado.
 - La tarjeta pasó a llamarse `ens18` y estaba DOWN (el netplan tenía `enp0s3`). Prueba con IP temporal (`sudo ip addr add 192.168.202.28/22 dev ens18` + ruta por defecto): **ping a la puerta de enlace OK e Internet OK** desde la .28.
-- Netplan definitivo por SSH, en curso después de la sesión (con permiso del profesor): **[PENDIENTE DE CONFIRMAR]** el resultado.
+- Netplan definitivo por SSH, después de la sesión (con permiso del profesor): correcto (IP .28 fija, aguanta el reinicio; el *Summary* de Proxmox muestra la IP).
 
 **Problemas y soluciones:**
 - Problema: el asistente de importación dio `OVF parser terminated unexpectedly trying to parse /var/lib/vz/import/LNX01.ova (500)`. Con `tar -tvf` se vio que la OVA estaba bien (`.ovf`, `.mf`, `.vmdk`). → Solución: importación manual: `tar -xvf`, `qm create 128 ...`, `qm importdisk 128 lnx01/LNX01-disk001.vmdk local-lvm`, `qm set 128 --scsi0 local-lvm:vm-128-disk-0,iothread=1 --boot order=scsi0`.
@@ -714,7 +764,7 @@ Servidor encendido fuera de horario con permiso del profesor (confirmado por Max
 
 **Después de la sesión (17:30–18:45, servidor encendido con permiso del profesor):**
 - **Netplan fijo en LNX01** por SSH (`ens18`, 192.168.202.28/22, puerta 192.168.200.254). Aguanta el reinicio (`ip -br addr`, SSH y *Summary* de Proxmox con la IP del agente QEMU).
-- **Problema: DNS del aula.** `curl` a `packages.microsoft.com` → `Could not resolve host`. `ping 8.8.8.8` funciona, pero `resolvectl query` se queda colgado con 192.168.200.254. **El router del aula da salida a Internet pero no responde a consultas DNS desde este rango** (esto explica también el FAIL del reenviador en el `dcdiag` de DC01). → Solución: DNS públicos en netplan (`addresses: [8.8.8.8, 1.1.1.1]`), probados antes con `sudo resolvectl dns ens18 8.8.8.8 1.1.1.1`. Cuando estén DC01/DC02, los Linux usarán .23/.24 y los DC reenviarán a 8.8.8.8/1.1.1.1 **[PENDIENTE DE CONFIRMAR]**.
+- **Problema: DNS del aula.** `curl` a `packages.microsoft.com` → `Could not resolve host`. `ping 8.8.8.8` funciona, pero `resolvectl query` se queda colgado con 192.168.200.254. **El router del aula da salida a Internet pero no responde a consultas DNS desde este rango** (esto explica también el FAIL del reenviador en el `dcdiag` de DC01). → Solución: DNS públicos en netplan (`addresses: [8.8.8.8, 1.1.1.1]`), probados antes con `sudo resolvectl dns ens18 8.8.8.8 1.1.1.1`. Cuando estén DC01/DC02, los Linux usarán .23/.24 y los DC reenviarán a 8.8.8.8/1.1.1.1 (hecho: reenviadores de DC01 y DC02 a 8.8.8.8 y 1.1.1.1; Linux con DNS del dominio por `resolved` desde el 30/11).
 - Puerto serie añadido a LNX01 (`qm set 128 --serial0 socket`) para la consola xterm.js (falta activar `serial-getty@ttyS0` dentro).
 - Instantánea `base-limpia` de LNX01 (`qm snapshot 128 base-limpia`).
 - **SQL Server 2025 instalado en LNX01, sin configurar**: clave y repositorios de Microsoft (`mssql-server-2025.list` y `prod.list` de Ubuntu 24.04), `mssql-server` y `mssql-server-ha` 17.0.5065.9-3, `mssql-tools18` y `msodbcsql18` 18.7.1.1-1, `unixodbc-dev`. **No se ejecutó `mssql-conf setup`**, para poder clonar sin que SQL Server guarde el nombre del equipo.
@@ -726,7 +776,7 @@ Servidor encendido fuera de horario con permiso del profesor (confirmado por Max
 
 **Problemas y soluciones (tarde):**
 - Problema: no se hicieron capturas de muchos pasos. → Solución: recuperar las salidas pegadas durante la sesión, rehacer las del estado actual y usar `history` y el *Task History* de Proxmox como evidencia de lo que no se puede repetir.
-- Problema: los clones completos ocupan el disco entero en el thin pool (`Data% 100` en `lvs`). → Propuesta: `discard=on` en los discos y `sudo fstrim -av` dentro de cada VM para devolver el espacio libre **[PENDIENTE DE CONFIRMAR]**.
+- Problema: los clones completos ocupan el disco entero en el thin pool (`Data% 100` en `lvs`). → Propuesta para la Fase 3 (no aplicada): `discard=on` en los discos y `sudo fstrim -av` dentro de cada VM para devolver el espacio libre.
 - Hallazgo en el `history` de PROC: el equipo ya había importado a mano una OVA de Windows Server 2022 (`tar` + `qemu-img convert` + `qm importdisk`) antes de la VM 107.
 
 **Siguiente (sesión 2, jue 19/11) para Max:** personalizar BKP01 (.30), `mssql-conf setup` (Enterprise Developer en LNX01/LNX02, Express en BKP01), activar Always On (`hadr.hadrenabled`), crear BKP02 y empezar Pacemaker.
@@ -816,7 +866,7 @@ Servidor encendido fuera de horario con permiso del profesor (confirmado por Max
 - `dcdiag /test:dns`: Connectivity, Autenticación, Básica, Delegación, Dinámica y Registros superadas. **Reenviadores: FAIL** ("no hay ningún reenviador válido").
 
 **Problemas y soluciones:**
-- **Fallo de reenviadores: causa en diagnóstico.** DC01 se está ejecutando en VirtualBox en un ordenador **del aula**, así que debería llegar a 192.168.200.254. (Primero se atribuyó por error a estar trabajando desde casa; corregido.) **Causa confirmada por Oriol:** la VM de VirtualBox no tiene salida a Internet; solo tiene red dentro del aula. Sin salida, el reenviador no puede resolver nombres externos, así que el FAIL es **esperado** y no afecta al dominio (el DNS de `cibernova.local` supera el resto de pruebas). **Repetir `dcdiag /test:dns` tras importar DC01 en Proxmox**, donde sí hay salida por 192.168.200.254 (el host se actualizó por esa vía). **[PENDIENTE DE CONFIRMAR]:** modo de red del adaptador de VirtualBox, para documentarlo.
+- **Fallo de reenviadores: causa en diagnóstico.** DC01 se está ejecutando en VirtualBox en un ordenador **del aula**, así que debería llegar a 192.168.200.254. (Primero se atribuyó por error a estar trabajando desde casa; corregido.) **Causa confirmada por Oriol:** la VM de VirtualBox no tiene salida a Internet; solo tiene red dentro del aula. Sin salida, el reenviador no puede resolver nombres externos, así que el FAIL es **esperado** y no afecta al dominio (el DNS de `cibernova.local` supera el resto de pruebas). **Repetir `dcdiag /test:dns` tras importar DC01 en Proxmox**, donde sí hay salida por 192.168.200.254 (el host se actualizó por esa vía). El modo de red del adaptador de aquel día no se anotó; desde el 19/11 los dos DC usan **adaptador puente** en VirtualBox.
 - **Diagnóstico (16/11):** `ipconfig /all` correcto (IP 192.168.202.23, máscara 255.255.252.0, puerta de enlace 192.168.200.254, DNS 127.0.0.1); `ping 192.168.200.254` correcto (0 % de pérdidas, TTL 64: DC01 está en la misma red física del aula, adaptador de VirtualBox Intel PRO/1000 MT); `Test-NetConnection 192.168.200.254 -Port 53` → `TcpTestSucceeded: False`. `Resolve-DnsName www.google.com -Server 192.168.200.254 -DnsOnly` (UDP) → *tiempo de espera agotado*. **Conclusión confirmada:** DC01 tiene red con el router del aula, pero el router **no le da servicio DNS** (ni por TCP ni por UDP) ni salida a Internet. El reenviador de DC01 está bien configurado; el FAIL de `dcdiag` se debe a la red, no a DC01.
 - **Pendiente:** (1) preguntar al profesorado si el rango 192.168.202.23–.33 tiene salida a Internet y qué DNS hay que usar; (2) repetir la prueba desde la shell de Proxmox (`nslookup www.google.com 192.168.200.254`) para comparar; (3) repetir `dcdiag /test:dns` con DC01 ya en Proxmox. Si el rango no tiene salida, afecta a la instalación de paquetes en los Ubuntu (ver calendario, sesión 1).
 
@@ -863,7 +913,7 @@ Servidor encendido fuera de horario con permiso del profesor (confirmado por Max
           └── cuentas_especiales_AAAAMMDD_HHMMSS.log    un registro por cada ejecución del script 03
   ```
 
-  - `C:\CiberNova`: carpeta de trabajo. El script 02 busca el CSV exactamente en `C:\CiberNova\usuarios_cibernova.csv`. Los scripts se ejecutaron desde el escritorio del Administrador (`C:\Users\Administrador\Desktop`); se recomienda tenerlos también en `C:\CiberNova` junto al CSV. **[PENDIENTE DE CONFIRMAR]:** si los scripts se han copiado ya a `C:\CiberNova`.
+  - `C:\CiberNova`: carpeta de trabajo. El script 02 busca el CSV exactamente en `C:\CiberNova\usuarios_cibernova.csv`. Los scripts se ejecutaron desde el escritorio del Administrador (`C:\Users\Administrador\Desktop`); se recomienda tenerlos también en `C:\CiberNova` junto al CSV. Los scripts se ejecutaron sin problema desde el escritorio; no es crítico dónde estén mientras el CSV esté en `C:\CiberNova`.
   - `C:\CiberNova-Privado`: almacén privado. El script le quita los permisos heredados y solo deja acceso a la cuenta que lo ejecuta (Administrador), a SYSTEM y al grupo Administradores.
   - `CredencialesIniciales.xml`: contraseñas iniciales generadas por los scripts, cifradas con DPAPI (`Export-Clixml`); solo se pueden leer con la misma cuenta en el mismo equipo. Contiene 95 cuentas tras el script 02 (89 empleados + 6 adm.) y 101 tras el script 03 (+ recepcion.bcn, auditor.ext y las 4 svc_).
   - `logs`: registro completo de cada ejecución (`Start-Transcript`); no contiene contraseñas. Es el fichero a consultar si un script falla.
@@ -971,7 +1021,7 @@ Servidor encendido fuera de horario con permiso del profesor (confirmado por Max
 
 ### Antes del 13/11 · Fuera de horario y en el aula · Max y Oriol
 
-> **[PENDIENTE DE CONFIRMAR]:** fechas exactas de cada paso.
+> Nota: no se anotó la hora exacta de cada paso de esta entrada.
 
 **Hecho:**
 - Pendrive de instalación de Proxmox con Rufus.
@@ -984,7 +1034,7 @@ Servidor encendido fuera de horario con permiso del profesor (confirmado por Max
 - Scripts de OU y grupos y de alta de usuarios.
 
 **Problemas y soluciones:**
-- Instalación de Proxmox, 1.er intento: error del instalador **[PENDIENTE DE CONFIRMAR: mensaje]** → reintento.
+- Instalación de Proxmox, 1.er intento: error del instalador (no se registró el mensaje; la causa fue de red, como en el 2.º intento) → reintento.
 - 2.º intento: DNS y puerta de enlace mal configurados → se revisó la red y se reinstaló (3.er intento correcto).
 - No se podía instalar Windows Server en Proxmox → reinstalación de Proxmox con la versión que usaban otros grupos y, después, cambio a VirtualBox + OVA (D-01).
 - La instalación del rol de AD DS tardó mucho, pero funcionó a la primera.

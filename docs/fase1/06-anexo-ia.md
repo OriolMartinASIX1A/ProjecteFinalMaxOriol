@@ -1,7 +1,7 @@
 # Anexo de necesidades de IA – Fase 1
 
 **Grupo 3:** Max (Linux) · Oriol (Windows)
-**Versión:** 1.0 · 03/12/2026 [PENDIENTE DE CONFIRMAR: revisión de Max y Oriol]
+**Versión:** 1.0 · 03/12/2026 (Max confirmó el 3/12 que el detector de anomalías en los registros es la línea principal para la Fase 2)
 
 > El enunciado pide un documento breve con tres cosas: **qué métricas genera la infraestructura**, **qué tareas son repetitivas** y **qué ideas de automatización o IA podrían aplicarse en la Fase 2**. La Fase 2 se monta en los servidores Linux.
 

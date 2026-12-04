@@ -1,13 +1,13 @@
 # Memoria técnica de la infraestructura desplegada – Fase 1
 
 **Grupo 3:** Max (Linux) · Oriol (Windows)
-**Versión:** 0.19 · 02/12/2026 (Oriol, 30/11–1/12: clientes CLI01 y BCN-RECEPCION, DHCP en los clientes y perfil obligatorio de `recepcion.bcn`, apartado 2.11; Max, 1–2/12: agentes de Bareos en FS01 y DC01, `svc_backup`, estado del sistema de DC01, copia de las incrementales a BKP02 e inicio de sesión de dominio en Linux, apartado 2.3.12) · v0.18 · 30/11/2026, noche (Max) (30/11 fuera de horario: IP de los Windows en Proxmox, canal seguro de FS01, DNS del dominio y unión al dominio de los Linux, orden de arranque, prueba del Director en BKP02, caída del DHCP, SFTP con *chroot* y caída de web/SFTP, apartado 2.3.11) · v0.17 · 27/11/2026, noche · **V22 definitiva (fusión del 28/11).** Max (27/11 fuera de horario: SFTP, Bareos con copia a BKP02 y PR-06, calendario, Portal CiberNova, WEB-03, Kea HA en `vmbr1` y Director en espera, apartado 2.3.10) · v0.16 · 27/11/2026 (Oriol, tarde: importación de DC01, DC02, FS01 y FS02 en Proxmox, apartado 2.9; red aislada `vmbr1` para el DHCP, apartado 2.10) · v0.15 · 27/11/2026 (Oriol, 26–27/11: prioridad de referencias DFS e informe de DFS-R, apartado 2.7; permisos P-01 a P-44, carpetas personales, cuotas, perfiles, GPO de unidades y redirección, hora del dominio y OVA de los Windows, apartado 2.8) · v0.14 · 27/11/2026 (sesión 4 Linux: base de datos en el AG, conmutaciones y tiempos medidos, Apache + PHP-FPM en Pacemaker, usuario `web_cibernova`, firewall `ufw`, apartado 2.3.9) · v0.13 · 24/11/2026 (FS02 y replicación DFS-R, apartado 2.7) · v0.12 · 24/11/2026 (AG de SQL Server en Pacemaker con VIP .27, apartado 2.3.8; FS01: carpetas del espacio de nombres y replicación con DC02, apartado 2.6) · v0.11 · 23/11/2026 (FS01 en VirtualBox: dominio, disco de datos, roles, espacio de nombres y recursos compartidos, apartado 2.6) · v0.10 · 23/11/2026 (clúster Pacemaker de 3 nodos y fencing, apartado 2.3.7) · v0.9 · 19/11/2026 (sesión 2 Linux: SQL Server configurado, BKP01 y BKP02, apartado 2.3.6) · v0.8 · 19/11/2026 (DC02 promovido; reenviadores de DC02, apartado 3.3) · v0.7 · 19/11/2026 (DC02 en VirtualBox, apartado 2.4) · v0.6 · 19/11/2026 (reenviadores corregidos a 8.8.8.8 y 1.1.1.1; scripts 04 y 93 v1.2) · v0.5 · 18/11/2026 (sesión 1 y DNS/GPO de DC01)
+**Versión:** 0.20 · 04/12/2026 (sesión 6 del 3/12: pruebas del Anexo I con el script 98, apartado 2.12; 4/12: copias del jueves y trabajo de copia duplicado, PR-02 y PR-03, escritorio remoto en DC02, apartado 2.3.13) · v0.19 · 02/12/2026 (Oriol, 30/11–1/12: clientes CLI01 y BCN-RECEPCION, DHCP en los clientes y perfil obligatorio de `recepcion.bcn`, apartado 2.11; Max, 1–2/12: agentes de Bareos en FS01 y DC01, `svc_backup`, estado del sistema de DC01, copia de las incrementales a BKP02 e inicio de sesión de dominio en Linux, apartado 2.3.12) · v0.18 · 30/11/2026, noche (Max) (30/11 fuera de horario: IP de los Windows en Proxmox, canal seguro de FS01, DNS del dominio y unión al dominio de los Linux, orden de arranque, prueba del Director en BKP02, caída del DHCP, SFTP con *chroot* y caída de web/SFTP, apartado 2.3.11) · v0.17 · 27/11/2026, noche · **V22 definitiva (fusión del 28/11).** Max (27/11 fuera de horario: SFTP, Bareos con copia a BKP02 y PR-06, calendario, Portal CiberNova, WEB-03, Kea HA en `vmbr1` y Director en espera, apartado 2.3.10) · v0.16 · 27/11/2026 (Oriol, tarde: importación de DC01, DC02, FS01 y FS02 en Proxmox, apartado 2.9; red aislada `vmbr1` para el DHCP, apartado 2.10) · v0.15 · 27/11/2026 (Oriol, 26–27/11: prioridad de referencias DFS e informe de DFS-R, apartado 2.7; permisos P-01 a P-44, carpetas personales, cuotas, perfiles, GPO de unidades y redirección, hora del dominio y OVA de los Windows, apartado 2.8) · v0.14 · 27/11/2026 (sesión 4 Linux: base de datos en el AG, conmutaciones y tiempos medidos, Apache + PHP-FPM en Pacemaker, usuario `web_cibernova`, firewall `ufw`, apartado 2.3.9) · v0.13 · 24/11/2026 (FS02 y replicación DFS-R, apartado 2.7) · v0.12 · 24/11/2026 (AG de SQL Server en Pacemaker con VIP .27, apartado 2.3.8; FS01: carpetas del espacio de nombres y replicación con DC02, apartado 2.6) · v0.11 · 23/11/2026 (FS01 en VirtualBox: dominio, disco de datos, roles, espacio de nombres y recursos compartidos, apartado 2.6) · v0.10 · 23/11/2026 (clúster Pacemaker de 3 nodos y fencing, apartado 2.3.7) · v0.9 · 19/11/2026 (sesión 2 Linux: SQL Server configurado, BKP01 y BKP02, apartado 2.3.6) · v0.8 · 19/11/2026 (DC02 promovido; reenviadores de DC02, apartado 3.3) · v0.7 · 19/11/2026 (DC02 en VirtualBox, apartado 2.4) · v0.6 · 19/11/2026 (reenviadores corregidos a 8.8.8.8 y 1.1.1.1; scripts 04 y 93 v1.2) · v0.5 · 18/11/2026 (sesión 1 y DNS/GPO de DC01)
 
-> Documento vivo: se amplía al terminar cada servicio. Lo marcado con **[PENDIENTE DE CONFIRMAR]** hay que verificarlo.
+> Documento vivo: se amplía al terminar cada servicio.
 
 ---
 
-## 1. Estado actual (2/12/2026)
+## 1. Estado actual (4/12/2026)
 
 | VM | Estado | Dónde está | Notas |
 |---|---|---|---|
@@ -236,7 +236,7 @@ sudo reboot
 - **`machine-id`**: identificador único de cada Linux; lo usan systemd, Corosync y SSSD. Repetido causa fallos difíciles de diagnosticar.
 - **Claves SSH de host**: identifican al servidor ante los clientes; repetidas, no se distingue una máquina de otra.
 
-Estado el 17/11: **LNX02 personalizada** (`machine-id` 95ec319c…, IP .29). BKP01 clonada; **personalizada el 18/11** con el mismo procedimiento (`bkp01`, IP .30). Los clones completos ocupan el disco entero en el thin pool (`Data% 100`); propuesta: `discard=on` y `fstrim -av` **[PENDIENTE DE CONFIRMAR]**.
+Estado el 17/11: **LNX02 personalizada** (`machine-id` 95ec319c…, IP .29). BKP01 clonada; **personalizada el 18/11** con el mismo procedimiento (`bkp01`, IP .30). Los clones completos ocupan el disco entero en el thin pool (`Data% 100`); propuesta para la Fase 3 (no aplicada): `discard=on` en los discos y `fstrim -av` dentro de cada VM.
 
 **Capturas:** `lnx01_repos-microsoft`, `lnx01_mssql-instalado`, `proxmox_qm-list-lvs-clones`, `lnx02_personalizado`, `lnx01_history`, `proxmox_history-1/2`.
 
@@ -601,7 +601,7 @@ sudo ufw enable && sudo ufw status numbered
 
 No se abren 3121 (Pacemaker Remote) ni 21064 (DLM), previstos el 24/11, porque no se usan. Resultado: LNX01 con 15 reglas, BKP01 con 13; clúster y web sin cambios. La web entra en SQL Server por la VIP local (interfaz `lo`, que `ufw` permite siempre).
 
-**Por qué `ufw` y no OPNsense en la Fase 1:** OPNsense solo filtra lo que pasa a través de él, y en la red plana los servidores hablan directamente; habría que segmentar la red, cambiar la IP de todas las VMs y montar 2 OPNsense en HA con unas 3 direcciones más del aula, que no quedan libres. Se mantiene la decisión del 16/11 (firewall en cada servidor) y OPNsense con VLAN queda para la Fase 3 [PENDIENTE DE CONFIRMAR si lo pidió el profesorado].
+**Por qué `ufw` y no OPNsense en la Fase 1:** OPNsense solo filtra lo que pasa a través de él, y en la red plana los servidores hablan directamente; habría que segmentar la red, cambiar la IP de todas las VMs y montar 2 OPNsense en HA con unas 3 direcciones más del aula, que no quedan libres. Se mantiene la decisión del 16/11 (firewall en cada servidor) y OPNsense con VLAN queda para la Fase 3. El 3/12, Max confirma que el resto de grupos lo montó en la Fase 1, pero el grupo decide no tocar la red antes del cierre y dejarlo como diseño de la Fase 3 (diseño, 3.11).
 
 **Al terminar:** `sudo pcs cluster stop --all` (para que no se dispare una conmutación al apagar el nodo principal) y `qm shutdown 128 && qm shutdown 129 && qm shutdown 130`. Réplica principal, VIP y Apache en **lnx02**.
 
@@ -670,7 +670,7 @@ Job { Name = "copia-a-bkp02"; Type = Copy; Selection Type = PoolUncopiedJobs; Po
 
 **Capturas:** prefijo `2026-11-27_sesion04b_`, marcadas en el apartado 17 de la memoria del proyecto y en el apartado del DHCP.
 
-### 2.3.11 30/11 (fuera de horario [PENDIENTE DE CONFIRMAR permiso]): Windows en Proxmox, Linux en el dominio, Director en espera, DHCP, SFTP y caída de web/SFTP
+### 2.3.11 30/11 (fuera de horario, con permiso de Júlia Rosell): Windows en Proxmox, Linux en el dominio, Director en espera, DHCP, SFTP y caída de web/SFTP
 
 **1. Red de los Windows en Proxmox.** Al importar las OVA, cada Windows tiene una tarjeta nueva (E1000) sin la configuración de la antigua (DC01 tenía IP y puerta, pero ni máscara ni DNS). IP fija en cada uno, máscara **255.255.252.0** (/22) y puerta 192.168.200.254:
 
@@ -690,7 +690,7 @@ $cred = New-Object System.Management.Automation.PSCredential("Administrador@cibe
 Test-ComputerSecureChannel -Repair -Server dc01.cibernova.local -Credential $cred   # True
 ```
 
-- **FS02** no tenía puerta de enlace: `New-NetRoute -InterfaceAlias "Ethernet 2" -DestinationPrefix 0.0.0.0/0 -NextHop 192.168.200.254` [PENDIENTE DE CONFIRMAR].
+- **FS02** no tenía puerta de enlace: `New-NetRoute -InterfaceAlias "Ethernet 2" -DestinationPrefix 0.0.0.0/0 -NextHop 192.168.200.254` (funciona; confirmado el 3/12).
 - **DFS:** las cinco carpetas de `\\cibernova.local\empresa` con sus dos destinos `Online` (FS01 `sitecost-normal`, FS02 `global-low`).
 
 **2. DNS del dominio en los Linux (LNX-05).** Sin tocar el netplan de `ens18` (el 27/11 un `networkctl reload` borró la VIP), con un fichero de `systemd-resolved` en LNX01, LNX02, BKP01 y BKP02 (`configs/linux/resolved/cibernova.conf`):
@@ -710,7 +710,7 @@ echo '%g_admin_sistemas@cibernova.local ALL=(ALL:ALL) ALL' | sudo tee /etc/sudoe
 sudo pam-auth-update --enable mkhomedir
 ```
 
-`realm join -v` muestra el DC con el que habla (192.168.202.23): sirve para comprobar que no se une a un dominio con el mismo nombre de otro grupo del aula. La cuenta se crea en `OU=Servidores` con sus claves en `/etc/krb5.keytab` (los avisos `Encryption type [1]/[3] not permitted` son DES y RC4, que el dominio no permite). `realm list`: `kerberos-member`, `allow-permitted-logins`. `G_Admin_Sistemas` = las seis cuentas `adm.`. `Get-ADComputer` en `OU=Servidores`: FS01, FS02, LNX01, LNX02, BKP01 y BKP02 (`dNSHostName` de los Linux sin dominio, `lnx01`: [PENDIENTE]). Falta la prueba de inicio de sesión con una cuenta `adm.` (contraseña inicial cifrada con DPAPI en `C:\CiberNova-Privado\CredencialesIniciales.xml` de DC01, solo legible por la cuenta que ejecutó el script 02).
+`realm join -v` muestra el DC con el que habla (192.168.202.23): sirve para comprobar que no se une a un dominio con el mismo nombre de otro grupo del aula. La cuenta se crea en `OU=Servidores` con sus claves en `/etc/krb5.keytab` (los avisos `Encryption type [1]/[3] not permitted` son DES y RC4, que el dominio no permite). `realm list`: `kerberos-member`, `allow-permitted-logins`. `G_Admin_Sistemas` = las seis cuentas `adm.`. `Get-ADComputer` en `OU=Servidores`: FS01, FS02, LNX01, LNX02, BKP01 y BKP02 (el `dNSHostName` de los Linux queda sin el sufijo del dominio, `lnx01`: mejora pendiente, no afecta a la unión ni a Kerberos). Falta la prueba de inicio de sesión con una cuenta `adm.` (contraseña inicial cifrada con DPAPI en `C:\CiberNova-Privado\CredencialesIniciales.xml` de DC01, solo legible por la cuenta que ejecutó el script 02).
 
 **4. Orden de arranque (HV-06)**, sin arranque automático (decisión de Max):
 
@@ -750,9 +750,9 @@ pct create 199 local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst --hostname 
 pct start 199 && pct exec 199 -- ip -4 -br addr show eth0          # 10.10.10.100
 ```
 
-La concesión aparece en `/var/lib/kea/kea-leases4.csv` de LNX01 y LNX02. `systemctl stop kea-dhcp4-server` en LNX01 → `pct exec 199 -- dhclient -v eth0`: `DHCPACK of 10.10.10.100 from 10.10.10.29` (misma IP, la da LNX02) y LNX02 en `partner-down` con el ámbito de lnx01. Al arrancar Kea en LNX01: `ready` y, al minuto, los dos en `hot-standby`. El contenedor no está en el dominio (excepción temporal) [PENDIENTE DE CONFIRMAR: guardarlo parado para la demo o borrarlo]. Al crearlo, LVM avisa de que los discos *thin* suman 1,83 TiB (más que el grupo de volúmenes): ver diseño, apartado 6.
+La concesión aparece en `/var/lib/kea/kea-leases4.csv` de LNX01 y LNX02. `systemctl stop kea-dhcp4-server` en LNX01 → `pct exec 199 -- dhclient -v eth0`: `DHCPACK of 10.10.10.100 from 10.10.10.29` (misma IP, la da LNX02) y LNX02 en `partner-down` con el ámbito de lnx01. Al arrancar Kea en LNX01: `ready` y, al minuto, los dos en `hot-standby`. El contenedor no está en el dominio (excepción temporal); se guarda parado para la demo (decisión de Max, 3/12). Al crearlo, LVM avisa de que los discos *thin* suman 1,83 TiB (más que el grupo de volúmenes): ver diseño, apartado 6.
 
-**7. SFTP con *chroot* (SFTP-01, SFTP-02).** Grupo de dominio `G_SFTP` (`OU=Grupos`) con `sara.hidalgo` de prueba [PENDIENTE DE CONFIRMAR]:
+**7. SFTP con *chroot* (SFTP-01, SFTP-02).** Grupo de dominio `G_SFTP` (`OU=Grupos`) con `sara.hidalgo` de prueba (confirmada por Max el 3/12):
 
 ```powershell
 New-ADGroup -Name "G_SFTP" -SamAccountName "G_SFTP" -GroupCategory Security -GroupScope Global -Path "OU=Grupos,OU=CiberNova,DC=cibernova,DC=local" -Description "Usuarios con acceso SFTP a LNX01/LNX02 por la VIP .27"
@@ -864,7 +864,7 @@ sudo bconsole <<< $'run job=copia-a-bkp02 yes\nwait'
 
 Copia 36: 27 ficheros, 13,6 GB, 7 min; en BKP02 como copia 41. Restauración 53 de `Catalog/GlobalCatalog` en `D:/RestauracionPrueba`: SHA-256 idéntico al original. La recuperación de AD desde el estado del sistema (arranque en DSRM y `wbadmin start systemstaterecovery`) va en el plan de recuperación; no se ejecuta sobre el entorno en marcha. **Antes de apagar DC01, `wbadmin get status`** para no cortar una copia.
 
-**5. Copia de las incrementales a BKP02.** `copia-a-bkp02` (27/11) tiene `Pool = Full`: solo copiaba las completas. Segundo trabajo igual con `Pool = Incremental` (`configs/linux/bareos/bareos-dir.d/job/copia-a-bkp02-inc.conf`), mismo calendario `CiberNova-Copia` y prioridad 15. Primera ejecución: incrementales 29, 31, 32 y 35 de FS01 → copias 46, 48, 50 y 52 en BKP02, más las de los Linux pendientes.
+**5. Copia de las incrementales a BKP02.** `copia-a-bkp02` (27/11) tiene `Pool = Full`: solo copiaba las completas. Segundo trabajo igual con `Pool = Incremental` (`configs/linux/bareos/bareos-dir.d/job/copia-a-bkp02-inc.conf`), mismo calendario `CiberNova-Copia` y prioridad 15. Primera ejecución: incrementales 29, 31, 32 y 35 de FS01 → copias 46, 48, 50 y 52 en BKP02, más las de los Linux pendientes. **Corrección (4/12):** la programación `CiberNova-Copia` ya tenía `Pool=Incremental` los jueves, así que `copia-a-bkp02` ya copiaba las incrementales; con los dos trabajos, el 3/12 cada copia llegó dos veces a BKP02. `copia-a-bkp02-inc` queda desactivado (apartado 2.3.13).
 
 **6. Inicio de sesión en Linux con cuentas del dominio (DOM-02).** Contraseñas iniciales del script de altas (`C:\CiberNova-Privado\CredencialesIniciales.xml`, DPAPI) copiadas al portapapeles sin mostrarlas:
 
@@ -879,6 +879,46 @@ $c = Import-Clixml C:\CiberNova-Privado\CredencialesIniciales.xml
 | `irene.moreno` (RRHH), contraseña correcta | Rechazada: `pam_sss(sshd:auth): authentication success` y `pam_sss(sshd:account): Access denied … (Permission denied)` |
 
 El usuario, sus grupos y su `uid` vienen del dominio por SSSD; en Linux no se ha creado ninguna cuenta.
+
+### 2.3.13 4/12 (fuera de horario, con permiso del profesorado): copias del jueves, pruebas de caída de AD/DNS y de ficheros
+
+**Copias automáticas del jueves 3/12.** En BKP01, `list jobs`: incrementales de FS01 (55), LNX01 (56), LNX02 (57) y BKP01 (54) a las 18:30 y catálogo completo (58) a las 18:31, todos `T`. **Hallazgo:** cada copia está dos veces en BKP02 (por ejemplo, 68 y 70 de FS01). Causa: la programación `CiberNova-Copia` tiene `Run = Pool=Incremental thu at 18:30`, y el *pool* de la programación manda sobre el del trabajo; `copia-a-bkp02` y `copia-a-bkp02-inc` usan la misma programación, se lanzaron a la vez y eligieron las mismas copias (`joblog` de 60 y 62: «55,56,57,54»). Eso explica también los trabajos de control repetidos que se vieron el 3/12. Corrige lo anotado el 2/12: `copia-a-bkp02` ya copiaba las incrementales los jueves. **Decisión (Max): `copia-a-bkp02-inc` desactivado** (fichero en `configs/linux/bareos/bareos-dir.d/job/`):
+
+```bash
+sudo cp /etc/bareos/bareos-dir.d/job/copia-a-bkp02-inc.conf /root/copia-a-bkp02-inc.conf.antes-2026-12-04 && sudo sed -i 's/^\(\s*Name = "copia-a-bkp02-inc"\)$/\1\n  Enabled = no/' /etc/bareos/bareos-dir.d/job/copia-a-bkp02-inc.conf
+sudo bareos-dir -t -u bareos -g bareos && echo "reload" | sudo bconsole | tail -3
+echo "status scheduler days=7" | sudo bconsole | grep -iE "copia|backup|catalog"
+```
+
+`status scheduler` muestra `copia-a-bkp02-inc (disabled)` y las próximas ejecuciones de `CiberNova-Copia` (martes `Pool=Full`, jueves `Pool=Full` y `Pool=Incremental`). Las copias duplicadas caducan solas con la retención del *pool*. (`status director` no lista nada porque solo enseña las próximas 24 h.)
+
+**PR-02 · caída de AD/DNS (DC01).**
+
+| Hora | Paso | Resultado |
+|---|---|---|
+| 13:35–13:37 | Antes, en CLI01 (`daniel.carrasco`) y LNX01 | `LOGONSERVER` = `\\DC01`; `nltest /dsgetdc` → DC02; SSSD con dc01 (catálogo global) y dc02 |
+| 13:42 | `repadmin /replsummary` en DC01 | **Error 8524** de DC02 hacia DC01 desde la noche anterior. El GUID de DC02 (`dd01b662-…._msdcs`) resolvía bien con los dos DNS: fallo del arranque (DC01 arrancó antes de que respondiera el DNS de DC02). `repadmin /syncall DC01 /Ade` → **0 errores** en los dos sentidos |
+| 13:37:57 | `qm shutdown 123` | **No apaga DC01** (5 min con la pantalla de bloqueo): sin agente QEMU, Windows no hace caso a la señal de apagado |
+| 13:44 | `shutdown /s /t 5` desde el escritorio remoto de DC01 | VM 123 `stopped` |
+| 13:55–14:01 | Con DC01 apagado | CLI01: nuevo inicio de sesión con **`LOGONSERVER` = `\\DC02`**, `Resolve-DnsName` de `lnx01` y `bkp02` correcto (DC02 responde), `\\cibernova.local\empresa\Comun` accesible. LNX01: SSSD `Online` con **dc02**, `id adm.miguel.torres@cibernova.local` correcto. DC02: DNS correcto y `repadmin` con error 1722 (RPC no disponible) hacia DC01, lo esperado |
+| 14:01:58 | `qm start 123` | A las 14:04, `repadmin /syncall DC02 /Ade` y `/replsummary` → **0 errores** |
+
+Incidencias de la prueba: `nltest` no existe en el PowerShell de 32 bits (x86) → `C:\Windows\Sysnative\nltest.exe` o el PowerShell de 64 bits; `ipconfig /flushdns` necesita administrador → se usa un nombre que el cliente aún no ha resuelto. Para la prueba, `daniel.carrasco` recibió una contraseña temporal sin cambio obligatorio (escrita por Max en DC01) y al terminar se volvió a marcar «cambiar la contraseña en el siguiente inicio».
+
+**PR-03 · caída de ficheros (FS01).**
+
+| Hora | Paso | Resultado |
+|---|---|---|
+| 14:04 | Antes, CLI01 → Propiedades de `Comun` → DFS | `\\FS01\Comun$` **activo**, FS02 no. FS01: `DFSR Running` |
+| 14:06 | `shutdown /s /t 5` desde el escritorio remoto de FS01 | VM 125 `stopped` |
+| 14:07–14:08 | CLI01 | El Explorador se queda ≈ 40 s sin responder (el cliente deja la sesión SMB con FS01) y sigue funcionando. Crear un fichero en la raíz de `Comun` → **acceso denegado**, correcto (P-41: solo se escribe en `Intercambio`). En `Intercambio`, `pruebacaidafs01.txt` creado (14:08:57); pestaña DFS: **`\\FS02\Comun$` activo** |
+| 14:09:29 | `qm start 125` | 14:15: el fichero ya está en `D:\datos\Comun\Intercambio` de FS01 (DFS-R recupera solo); en CLI01, `\\FS01\Comun$` vuelve a estar activo. Fichero de prueba borrado |
+
+Al entrar en FS01 apareció el «Rastreador de eventos de apagado» por un apagado anterior no ordenado (en DC02, evento 6008 a las 12:58). Causa probable: el `stopall` del 3/12, que acaba apagando a la fuerza los Windows que no hacen caso a la señal de apagado. **Cambio en el procedimiento** (manual de operación 1.1, apartado 2.2; diseño, apartado 10): apagar los Windows desde dentro con `shutdown /s /t 0` antes de `stopall`.
+
+**Escritorio remoto en DC02 (Max).** Activado el 4/12 (`SystemPropertiesRemote`, con autenticación a nivel de red) para administrar los Windows Server por escritorio remoto, como los otros tres, que ya lo tenían. La GPO del firewall ya permitía el 3389 (comprobado desde LNX01). Riesgo: una vía más de administración de un DC; para la Fase 3, limitarla a un equipo de administración.
+
+**Capturas:** prefijo `2026-12-04_extra_` (`capturas-2026-12-04.zip`).
 
 ### 2.4 Precauciones con los controladores de dominio
 
@@ -898,7 +938,7 @@ LNX02, BKP01 y BKP02 ya están en Proxmox. Para trabajar en casa con el servidor
 2. Cada configuración se guarda en el repositorio (`configs/linux/`) y cada instalación en un script (`scripts/linux/`).
 3. En la sesión, en la VM de Proxmox: `git pull` y ejecutar el script o copiar los ficheros.
 
-**Ventajas:** no se pisan IPs, nombres ni claves de las VMs de Proxmox; todo queda versionado en Git (cuenta para la nota) y se puede repetir si hay que reinstalar. **[PENDIENTE DE DECIDIR]** por Max.
+**Ventajas:** no se pisan IPs, nombres ni claves de las VMs de Proxmox; todo queda versionado en Git (cuenta para la nota) y se puede repetir si hay que reinstalar. **Es la forma de trabajar que se adoptó** (opción mixta): los ficheros se versionaron en `configs/linux/` y `scripts/linux/` y se aplicaron en cada sesión.
 
 ### 2.6 FS01: instalación y configuración base en VirtualBox (23/11, Oriol)
 
@@ -1017,8 +1057,8 @@ El script es **idempotente** (rehace las reglas explícitas según el plan; lo h
 - **H:** en la cuenta de AD (`HomeDrive`/`HomeDirectory` = `\\cibernova.local\empresa\Personales\<usuario>`).
 - **Perfil móvil** (`ProfilePath` = `\\cibernova.local\empresa\Perfiles\<usuario>`) para los 16 empleados con perfil "Movil" (Dirección y Comercial).
 - **`Perfiles$`** (`D:\datos\Perfiles`, ABE, sin caché sin conexión) con los permisos que recomienda Microsoft: Usuarios autentificados solo pueden crear su carpeta en la raíz y `CREATOR OWNER` tiene control total dentro de la suya.
-- **Cuotas FSRM:** plantillas `CiberNova personal 2 GB`, `5 GB` y `500 MB` con límite estricto y aviso al 90 % (evento de advertencia en el registro de Aplicación): 65 × 2 GB, 20 × 5 GB, 4 × 500 MB en FS01 y en FS02 (las cuotas no se replican con DFS-R) 📸. El aviso por correo necesitaría un servidor SMTP [PENDIENTE DE CONFIRMAR si basta con el evento].
-- **Pendiente [PENDIENTE DE CONFIRMAR con Max]:** el Anexo pide que la carpeta personal la cree el script de alta; propuesta: que el 02 (v2.3) llame al 07 en cada alta.
+- **Cuotas FSRM:** plantillas `CiberNova personal 2 GB`, `5 GB` y `500 MB` con límite estricto y aviso al 90 % (evento de advertencia en el registro de Aplicación): 65 × 2 GB, 20 × 5 GB, 4 × 500 MB en FS01 y en FS02 (las cuotas no se replican con DFS-R) 📸. El aviso por correo necesitaría un servidor SMTP; **basta con el evento** (decisión de Max, 3/12, FS-13).
+- **Decisión de Max (3/12):** el alta son dos scripts (02 en DC01 y 07 en FS01) y así se documenta; unir el 02 y el 07 queda como mejora.
 
 **Perfiles en DFS:** `Perfiles$` también en FS02 y carpeta `Perfiles` en `\\cibernova.local\empresa` con destinos FS01 y FS02, grupo de replicación (FS01 principal, malla completa) y FS02 como último destino. **Por qué:** los perfiles móviles también deben ser redundantes, y Microsoft solo admite perfiles sobre DFS-R si se usa un único destino a la vez, que es lo que garantiza la prioridad de FS01.
 
@@ -1037,7 +1077,7 @@ tzutil /s "Romance Standard Time"; w32tm /config /manualpeerlist:"hora.roa.es,0x
 # DC02, FS01 y FS02: desde el dominio
 tzutil /s "Romance Standard Time"; w32tm /config /syncfromflags:domhier /update; Restart-Service w32time; w32tm /resync /force
 ```
-Comprobado en FS02: `w32tm /query /source` → `DC01.cibernova.local`. En Proxmox habrá que comprobar si la red del aula deja pasar NTP (UDP 123) [PENDIENTE DE CONFIRMAR].
+Comprobado en FS02: `w32tm /query /source` → `DC01.cibernova.local`. La red del aula deja pasar NTP (UDP 123): `w32tm /stripchart /computer:hora.roa.es` desde DC01 funciona (confirmado el 3/12).
 
 #### 2.8.7 Exportación de los Windows a OVA (27/11)
 
@@ -1047,7 +1087,7 @@ Con todo lo anterior hecho, se exportan a OVA las máquinas Windows de VirtualBo
 
 **Qué he hecho:** he importado las cuatro OVA a mano (el asistente de Proxmox ya falló con LNX01), de una en una y DC01 primero, borrando cada OVA al terminar porque `local` solo tenía 18 GB libres.
 
-**Decisión: disco SATA y tarjeta E1000, no VirtIO.** Windows no trae los controladores VirtIO; si el disco fuera VirtIO, no arrancaría. Con SATA y E1000 arranca a la primera. **Alternativa:** instalar los controladores VirtIO (`virtio-win.iso`) y cambiar después el disco y la tarjeta para ganar rendimiento (HV-08) [PENDIENTE DE CONFIRMAR]. El OVF no indica UEFI (`<Firmware/>` vacío), así que las VMs son BIOS.
+**Decisión: disco SATA y tarjeta E1000, no VirtIO.** Windows no trae los controladores VirtIO; si el disco fuera VirtIO, no arrancaría. Con SATA y E1000 arranca a la primera. **Alternativa:** instalar los controladores VirtIO (`virtio-win.iso`) y cambiar después el disco y la tarjeta para ganar rendimiento (HV-08); descartado antes del cierre (decisión del 3/12: queda como mejora). El OVF no indica UEFI (`<Firmware/>` vacío), así que las VMs son BIOS.
 
 Comandos (ejemplo de FS01, con dos discos; en los DC solo hay `sata0`):
 ```bash
@@ -1109,7 +1149,7 @@ Comprobación: `ping -c 3 10.10.10.29` desde LNX01 correcto 📸.
 
 **Incidencias:** primero lancé los comandos de `vmbr1` dentro de LNX01 (ahí no existe; van en Proxmox). Sin `networkctl reload`, `ens19` seguía en `DOWN`. El `ssh` desde el PC del aula fallaba por los permisos de `C:\Users\AlumnoT\.ssh\config` → `ssh -F NUL admincibernova@192.168.202.28`.
 
-**Falta:** subred 10.10.10.0/24 y pool 10.10.10.100–200 [PENDIENTE DE CONFIRMAR con Max]; instalar y configurar Kea HA hot-standby; abrir en `ufw` 67/udp y el puerto de HA; VM de prueba en `vmbr1` y prueba de caída (PR-05).
+**Falta (estado al escribirlo):** subred 10.10.10.0/24 y pool 10.10.10.100–200 (confirmado por Max el 27/11); instalar y configurar Kea HA hot-standby; abrir en `ufw` 67/udp y el puerto de HA; VM de prueba en `vmbr1` y prueba de caída (PR-05). **Todo hecho el 27 y el 30/11** (PR-05 superada).
 
 ### 2.11 Clientes CLI01 y BCN-RECEPCION y perfil obligatorio (30/11–1/12, Oriol)
 
@@ -1148,7 +1188,49 @@ qm set 132 --net1 e1000,bridge=vmbr1; qm set 133 --net1 e1000,bridge=vmbr1
 
 **Incidencias:** `NTUSER.DAT` daba «Acceso denegado» porque era solo del usuario (solución: `takeown /a` sobre el fichero); `icacls /setowner` no podía cambiar el propietario de los ficheros del usuario (solución: `takeown /r /a` en toda la carpeta). La primera contraseña de `recepcion.bcn` no cumplía la directiva del dominio.
 
-**Pendiente:** prueba 10 del Anexo I (cambiar el fondo, cerrar sesión y comprobar que no se conserva) [PENDIENTE DE CONFIRMAR el resultado].
+**Prueba 10 del Anexo I superada el 3/12:** se cambia el fondo, se cierra la sesión y al volver a entrar sale el predeterminado (el perfil obligatorio no guarda los cambios).
+
+### 2.12 Pruebas de verificación del Anexo I (3/12, sesión 6, Max y Oriol)
+
+**Método.** Las pruebas 1–8 y 11–14 y la comprobación GPO-06 se hacen con [`98-pruebas-anexo1.ps1`](../../scripts/windows/98-pruebas-anexo1.ps1). Para cada prueba, el script inicia sesión como el usuario indicado (`Start-Process -Credential`) y hace la acción sobre `\\cibernova.local\empresa`: así se comprueban los permisos reales (NTFS, ABE, cuotas y horario), no solo las ACL. Las pruebas 9 y 10 (perfiles) se hacen a mano y la 15 con el script en FS01.
+
+| Modo | Dónde | Qué hace |
+|---|---|---|
+| `Preparar` | DC01 | Contraseña temporal (se pide, no se guarda) sin «cambiar en el siguiente inicio» en los 12 usuarios de prueba; abre el horario de nerea.ruiz (sesión de 17 a 19, horario de becaria de 8 a 15) guardando el original; crea los ficheros de partida de las pruebas 1, 6 y 13 |
+| `Pruebas` | CLI01, **PowerShell como administrador** | Pruebas 1–8, 11–14 (y GPO-06 con `-IncluirGPO06`); resultado en pantalla y en `C:\Users\Public\cibernova-pruebas\resultado-*.csv` |
+| `Auditoria` | FS01 | Prueba 15: eventos 4663 de `Proyectos\Sanitario` y avisos de cuota de FSRM |
+| `Restaurar` | DC01 | Devuelve el horario de nerea.ruiz, vuelve a marcar «cambiar la contraseña en el siguiente inicio» y borra los ficheros `pruebaanexo-*` |
+
+**Resultados (3/12).**
+
+| # | Usuario | Resultado |
+|---|---|---|
+| 1 | nerea.ruiz (becaria) | No puede borrar en Codigo; sí crea en Becarios ✔ |
+| 2 | adrian.campos (Comercial) | En Administracion solo ve Presupuestos y crea un presupuesto ✔ |
+| 3 | eva.marquez | No ve `Proyectos\Sanitario` ✔ |
+| 4 | daniel.carrasco | Crea en los dos proyectos ✔ |
+| 5 | irene.moreno (RRHH) | No ve Nominas ✔ |
+| 6 | rosa.martinez | Abre las nóminas pero no puede guardar ✔ |
+| 7 | luis.alvarez y ester.guillen | En el buzón de RRHH cada uno solo ve el suyo ✔ |
+| 8 | ester.guillen | En Intercambio no puede borrar el fichero de luis.alvarez (sí leerlo) ✔ |
+| 9 | javier.lozano (perfil móvil) | El fondo cambiado en CLI01 se conserva en BCN-RECEPCION ✔ |
+| 10 | recepcion.bcn (perfil obligatorio) | El fondo cambiado no se conserva al volver a entrar ✔ |
+| 11 | izan.moreno (becario) | No puede iniciar sesión fuera de su horario ✔ |
+| 12 | nerea.ruiz (cuota 500 MB) | Llega al 96 % (aviso al 90 %) y se bloquea al superar los 500 MB ✔ |
+| 13 | hugo.pascual (Marketing) | Abre los ficheros de Comercial pero no puede modificarlos ✔ |
+| 14 | marta.vidalr | No ve la carpeta personal de marta.vidal ✔ |
+| 15 | — (FS01) | Los accesos a `Proyectos\Sanitario` quedan registrados con fecha, usuario y fichero ✔ |
+| GPO-06 | adm.miguel.torres | No puede iniciar sesión en CLI01 ✔ |
+
+**Incidencias.**
+- Sin administrador, `Start-Process -Credential` da «Acceso denegado» en Windows 11 con cualquier usuario distinto del de la sesión: el modo `Pruebas` se lanza como administrador.
+- La primera ejecución (v1.0) dio 4 líneas en rojo que son fallos de comprobación del script, no de permisos: en las pruebas 1 y 8 el detalle dice «Acceso denegado» (llega como `IOException`); en las 5 y 14 la línea anterior demuestra que el usuario no ve la carpeta, y la comprobación por ruta directa usaba `Test-Path`, que devuelve `True` aunque no se pueda abrir. Corregido en la **v1.1**.
+- CLI01 tenía la zona horaria mal (UTC+8; marca 01:52 en vez de 18:52). No cambia los resultados; corregido con `Set-TimeZone -Id "Romance Standard Time"`.
+- El script se copió a NETLOGON desde DC01: desde el PC del aula, `net use` con `CIBERNOVA\Administrador` daba error 5.
+
+**Unidades y redirección (GPO-04, GPO-02).** Con daniel.carrasco en CLI01: H: (carpeta personal), G:, P: y S: conectadas; Documentos redirigido a `\\cibernova.local\empresa\Personales\daniel.carrasco` y disponible sin conexión.
+
+**Capturas:** `2026-12-03_sesion06_*` (zip `capturas-2026-12-03.zip`) y documento «PRUEBAS ANEXO» de Drive.
 
 ## 3. DC01 – Controlador de dominio principal
 
@@ -1353,7 +1435,7 @@ Get-ADUser -Filter * -SearchBase "OU=Cuentas especiales,OU=CiberNova,DC=cibernov
 
 Las contraseñas no se escriben en la documentación, Drive ni Git (requisito del Anexo I y de la auditoría de la Fase 3).
 
-**Riesgo aceptado (17/11/2026):** durante el montaje (Fases 1 y 2) se usan contraseñas sencillas para poder recordarlas. Al empezar la Fase 3 se cambian todas y se guardan en un gestor de contraseñas (KeePassXC o Proton Pass, **[PENDIENTE DE CONFIRMAR]**). La red del aula es compartida con otros grupos, así que no se reutiliza la misma contraseña en todas las máquinas. Propuesta: mantener desde ya un inventario de **dónde** se usa cada credencial (nunca la contraseña): `admincibernova` en cada Ubuntu, `hacluster` (Pacemaker), usuario de `fence_pve` en Proxmox, `sa`, `pacemakerLogin` y `web_cibernova` (este también en `/etc/cibernova/web.ini` de LNX01 y LNX02) en SQL Server, `svc_backup` (agente de Bareos de FS01; contraseña restablecida el 1/12 con una aleatoria de 24 caracteres y pendiente de pasar a un gestor de contraseñas).
+**Riesgo aceptado (17/11/2026):** durante el montaje (Fases 1 y 2) se usan contraseñas sencillas para poder recordarlas. Al empezar la Fase 3 se cambian todas y se guardan en un gestor de contraseñas (KeePassXC o Proton Pass; se elegirá al empezar la Fase 3). La red del aula es compartida con otros grupos, así que no se reutiliza la misma contraseña en todas las máquinas. Propuesta: mantener desde ya un inventario de **dónde** se usa cada credencial (nunca la contraseña): `admincibernova` en cada Ubuntu, `hacluster` (Pacemaker), usuario de `fence_pve` en Proxmox, `sa`, `pacemakerLogin` y `web_cibernova` (este también en `/etc/cibernova/web.ini` de LNX01 y LNX02) en SQL Server, `svc_backup` (agente de Bareos de FS01; contraseña restablecida el 1/12 con una aleatoria de 24 caracteres y pendiente de pasar a un gestor de contraseñas).
 
 ---
 
@@ -1369,7 +1451,8 @@ Las contraseñas no se escriben en la documentación, Drive ni Git (requisito de
 - [x] Red aislada `vmbr1` para el DHCP en LNX01 y LNX02 (27/11, apartado 2.10).
 - [x] Kea HA en `vmbr1` (27/11) y prueba de caída con un contenedor cliente (PR-05, 30/11, apartado 2.3.11).
 - [x] Clientes CLI01 y BCN-RECEPCION en el dominio y en Proxmox, con IP de Kea en `vmbr1` (1/12, apartado 2.11).
-- [x] Perfil obligatorio de `recepcion.bcn` (1/12, apartado 2.11). Falta la prueba 10.
+- [x] Perfil obligatorio de `recepcion.bcn` (1/12, apartado 2.11) y prueba 10 (3/12).
+- [x] 15 pruebas del Anexo I (3/12, apartado 2.12).
 - [x] LNX01 instalada en VirtualBox y exportada a OVA (17/11, apartado 2.3.1).
 - [x] Importar LNX01 en Proxmox (VMID 128, 17/11). WEB01 y las demás VMs antiguas, borradas.
 - [x] Netplan fijo de LNX01 con DNS públicos (17/11).
@@ -1392,7 +1475,7 @@ Las contraseñas no se escriben en la documentación, Drive ni Git (requisito de
 - [x] Ejecutar `03-cuentas-especiales.ps1` en DC01: 26 comprobaciones OK (16/11).
 - [ ] Caducidad de `auditor.ext` cuando se sepa el fin de la Fase 3.
 - [ ] GPO pendientes: perfil obligatorio de `recepcion.bcn` (Oriol). ~~Privilegio de copia para `svc_backup`~~ (1–2/12: grupo local Operadores de copia de seguridad en FS01, apartado 2.3.12). ~~Perfil móvil, redirección y unidades de red~~ (configurados el 26/11, apartado 2.8.5; falta probarlos desde un cliente).
-- [x] Carpetas personales, cuotas y perfiles (26/11, script 07, apartado 2.8.4). Falta que las cree el script de alta (02 v2.3) [PENDIENTE DE CONFIRMAR].
+- [x] Carpetas personales, cuotas y perfiles (26/11, script 07, apartado 2.8.4). El alta son dos scripts (02 en DC01 y 07 en FS01; decisión de Max, 3/12); unirlos queda como mejora.
 - [x] Configurar el DNS de DC01 (script 04, 17/11; deshecho con el 84 y rehecho por la interfaz gráfica el 18/11; reenviadores 8.8.8.8 y 1.1.1.1).
 - [x] GPO de seguridad (script 05 v1.1, 18/11): 25 OK.
 - [ ] Unir todas las máquinas al dominio ([guía 07](07-guia-dominio-dc02-union.md)). **FS01 unida el 23/11** (apartado 2.6) y **FS02 el 24/11** (apartado 2.7).

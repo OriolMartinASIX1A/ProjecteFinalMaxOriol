@@ -1,7 +1,7 @@
 # 08. Matriz de permisos de carpetas compartidas (P-01 a P-44)
 
 **Proyecto:** CiberNova Solutions | Grupo 3 | Fase 1
-**Responsable:** Oriol (Windows) | **Revisión:** Max [PENDIENTE DE CONFIRMAR]
+**Responsable:** Oriol (Windows) | **Revisión:** Max — visto bueno el 3/12 (matriz y scripts 06 v1.3 y 96 v1.2)
 **Versión:** 1.0 (26/11/2026) | **Script asociado:** `scripts/windows/06-carpetas-permisos.ps1` v1.3 (comprobación: `96-comprobar-carpetas-permisos.ps1` v1.2)
 **Estado:** propuesta. Simulada con los 89 usuarios de `usuarios_cibernova.csv`: 0 errores en P-01 a P-44 y pruebas 1-8 y 13 del Anexo I correctas. Aún no se ha aplicado en FS01.
 

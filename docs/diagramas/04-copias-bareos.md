@@ -1,6 +1,6 @@
 # Copias de seguridad con Bareos (regla 3-2-1)
 
-**Versión:** 1.0 · 03/12/2026
+**Versión:** 1.1 · 04/12/2026 (un solo trabajo de copia a BKP02) · v1.0 · 03/12/2026
 
 ```mermaid
 flowchart TB
@@ -28,7 +28,7 @@ flowchart TB
     F1 -- "datos 9103/tcp" --> SD1
     D1 -- "datos 9103/tcp" --> SD1
     K1 --> SD1
-    SD1 -- "copia-a-bkp02<br/>copia-a-bkp02-inc" --> SD2
+    SD1 -- "copia-a-bkp02<br/>(Full martes y jueves,<br/>Incremental jueves)" --> SD2
     DIR -- "bareos-standby-sync<br/>cada 30 min (rsync)" --> STBY
 ```
 

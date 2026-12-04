@@ -3,7 +3,7 @@
 **Grupo 3:** Max · Oriol
 **Versión:** 0.4 · 18/11/2026 · Basada en la instalación real del equipo y en las comprobaciones de la sesión 1
 
-> Objetivo: que cualquier persona pueda reinstalar el host desde cero con el mismo resultado. Los datos marcados con **[PENDIENTE DE CONFIRMAR]** hay que comprobarlos en el servidor.
+> Objetivo: que cualquier persona pueda reinstalar el host desde cero con el mismo resultado. Los datos de hardware y red están confirmados contra el servidor (sesión 1, 17/11).
 
 ---
 
@@ -37,7 +37,7 @@ Antes de instalar nada, se creó un **RAID 10** con los 4 discos desde la config
 - **Reparto (RAID 0):** los datos se distribuyen entre las parejas para ganar rendimiento.
 - Resultado: buen rendimiento y tolerancia a fallos (sigue funcionando aunque falle un disco de cada pareja). Se aprovecha el 50 % de la capacidad: **~1,8 TB útiles**.
 
-El instalador de Proxmox vio el RAID como un **único disco (`/dev/sda`)**, lo que indica que el RAID lo gestiona la controladora. **[PENDIENTE DE CONFIRMAR]** con `lsblk` (debe aparecer un solo disco de ~1,8 TB).
+El instalador de Proxmox vio el RAID como un **único disco (`/dev/sda`)**, lo que indica que el RAID lo gestiona la controladora. **Confirmado (17/11):** un único disco `sda` (RAID 10 por hardware, 4×900 GB); en Proxmox, `local-lvm` (LVM-thin, 1,5 TB) para los discos de las VMs y `local` (directorio) para ISO y OVA.
 
 ## 5. Instalación de Proxmox VE
 
@@ -49,7 +49,7 @@ El instalador de Proxmox vio el RAID como un **único disco (`/dev/sda`)**, lo q
 | Sistema de archivos | ext4 (Proxmox crea `local` y `local-lvm` con LVM-thin) |
 | Disco de destino | `/dev/sda` (el volumen RAID 10) |
 | País / zona horaria / teclado | España / Europe/Madrid / es |
-| Interfaz de gestión | `eno1` **[PENDIENTE DE CONFIRMAR]**: en el sistema instalado las interfaces se llaman `nic0`–`nic3` |
+| Interfaz de gestión | `nic0` (puente `vmbr0`): única con cable; las interfaces se llaman `nic0`–`nic3` (confirmado 17/11) |
 | Nombre del host (nodo) | `PROC` (en la instalación inicial era `poxmox3`; el nombre actual del nodo es `PROC`) |
 | Dirección IP (CIDR) | 192.168.202.3/**22** (corregido en la memoria el 16/11; antes ponía /24, ver 5.1). Confirmar en el host con `ip -br addr show vmbr0` |
 | Puerta de enlace | 192.168.200.254 |
@@ -93,7 +93,7 @@ Después de la instalación se ejecutó desde la shell de Proxmox el script **PV
    - Deshabilita el repositorio *Enterprise* (da errores al actualizar sin suscripción de pago).
    - Habilita el repositorio *No-Subscription* (gratuito y oficial para la comunidad).
    - Corrige las fuentes de Debian/Proxmox.
-   - Opcionalmente añade el repositorio de pruebas (*Test*). **[PENDIENTE DE CONFIRMAR]** si se activó: en un servidor que debe ser estable **no** debería activarse.
+   - Opcionalmente añade el repositorio de pruebas (*Test*): en un servidor estable **no** debe activarse. Comprobar en el host con `cat /etc/apt/sources.list.d/pve-*.list` (no debe aparecer `pve-test`).
 2. **Elimina el aviso de suscripción** que aparece al iniciar sesión en la web.
 3. **Actualiza** todos los paquetes de Proxmox VE y Debian.
 4. **Reinicia** al final si hay un kernel nuevo.
@@ -104,7 +104,7 @@ Después de la instalación se ejecutó desde la shell de Proxmox el script **PV
 
 | Intento | Resultado | Causa |
 |---|---|---|
-| 1.º | Fallido | Error del instalador. **[PENDIENTE DE CONFIRMAR]**: mensaje de error y causa |
+| 1.º | Fallido | Error del instalador; no se anotó el mensaje exacto. La causa, como en el 2.º intento, fue la configuración de red |
 | 2.º | Fallido | DNS y puerta de enlace mal configurados |
 | 3.º | Correcto | Se revisó la configuración de red y se completó la instalación |
 | 4.º (reinstalación) | Correcto | Con la versión instalada no se podía instalar Windows Server en ninguna VM. Se reinstaló Proxmox con la versión 9.2.21, la que usaban otros grupos. Aun así, las VMs Windows iban tan lentas que no se podía trabajar (sin un error concreto) y se pasó a crearlas en VirtualBox (ver apartado 9) |
@@ -136,7 +136,7 @@ Las VMs Windows iban muy lentas en Proxmox. Estas son las causas más probables 
 |---|---|
 | `lsblk` | Un único `sda` de 1,6 TB → **RAID 10 por hardware**. `pve-root` 96 GB (ext4), `pve-swap` 8 GB, thin pool `pve-data` 1,5 TB |
 | `pvesm status` | `local` (dir, 98 GB, 69 % usado: ISO y OVA) · `local-lvm` (**LVM-thin**, 1,5 TB: discos de las VMs) |
-| `ip -br link` | Solo `nic0` UP; `nic1`–`nic3` sin cable. `vmbr1` sin IP ni puerto (origen **[PENDIENTE DE CONFIRMAR]**) |
+| `ip -br link` | Solo `nic0` UP; `nic1`–`nic3` sin cable. `vmbr1` sin IP ni puerto (venía creado por defecto en Proxmox; confirmado por Oriol el 27/11; desde el 27/11 se usa para la red aislada del DHCP) |
 | `ip -br addr` | `vmbr0` = **192.168.202.3/22** |
 | `pveversion` | pve-manager 9.2.21, kernel 7.0.14-25-pve |
 | `pveperf /var/lib/vz` | FSYNCS/SECOND 2235,82 · lecturas 395 MB/s · DNS EXT 396 ms |
@@ -148,7 +148,7 @@ Las VMs Windows iban muy lentas en Proxmox. Estas son las causas más probables 
 - [ ] Valorar con el profesorado conectar una segunda NIC para un bond active-backup.
 - [ ] Comprobar el nombre del almacenamiento de discos (`pvesm status`) para documentar la importación de OVA.
 - [ ] Usuario de Proxmox con permisos mínimos para `fence_pve` (Pacemaker).
-- [ ] Copia de las VMs (norma 2 del enunciado): propuesta `vzdump` [PENDIENTE DE CONFIRMAR].
+- [ ] Copia de las VMs (norma 2 del enunciado): no obligatoria en la Fase 1. Opción valorada el 4/12 (volumen `vzdump` dentro de `local-lvm`; sin hacer: mismo disco que las VMs y *thin pool* ya sobreasignado); depende de un disco externo del centro (ver diseño, pendientes).
 - [ ] Procedimiento de importación de OVA: está en la [memoria técnica, apartado 2.2](03-memoria-tecnica.md) y en la [guía 07, apartado 1.2](07-guia-dominio-dc02-union.md).
 
 Lista completa: [`docs/gestion/lista-tareas-fase1.md`](../gestion/lista-tareas-fase1.md), apartado 1.

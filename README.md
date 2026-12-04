@@ -45,18 +45,19 @@ Diseño, implantación, IA aplicada y auditoría de la infraestructura virtualiz
 
 | Entregable | Fichero | Estado |
 |---|---|---|
-| Memoria del proyecto (exportada de Google Docs) | [`docs/Proyecto-memoria.pdf`](docs/Proyecto-memoria.pdf) | PDF del 1/12 (V23, 208 páginas): incluye los apartados 16 (sesión 4 Linux), 17 (27/11) y 18 (30/11) y la continuación del DHCP, con todas las capturas del 27/11 |
-| Documento de diseño de la infraestructura | [`docs/fase1/01-documento-diseno.md`](docs/fase1/01-documento-diseno.md) | Borrador v0.18 (faltan diagramas de red y cerrar propuestas) |
+| Memoria del proyecto (exportada de Google Docs) | [`docs/Proyecto-memoria.pdf`](docs/Proyecto-memoria.pdf) | PDF del 4/12 (V25, 223 páginas): toda la infraestructura con capturas hasta el 30/11 más las 15 pruebas del Anexo I (3/12) |
+| Pruebas de verificación del Anexo I (resultados y capturas) | [`docs/pruebas-anexo1.pdf`](docs/pruebas-anexo1.pdf) | Las 15 pruebas, 1–8 y 11–15 con el script 98 y 9–10 a mano (3/12) |
+| Documento de diseño de la infraestructura | [`docs/fase1/01-documento-diseno.md`](docs/fase1/01-documento-diseno.md) | v0.19 (4/12): diagramas en `docs/diagramas/`, recursos, RTO y RPO confirmados, segmentación prevista para la Fase 3 |
 | Guía de instalación reproducible del hipervisor | [`docs/fase1/02-guia-instalacion-hipervisor.md`](docs/fase1/02-guia-instalacion-hipervisor.md) | Borrador v0.4 |
-| Memoria técnica de la infraestructura desplegada | [`docs/fase1/03-memoria-tecnica.md`](docs/fase1/03-memoria-tecnica.md) | En curso v0.19 (DC01/DC02, AD, DNS, GPO, FS01/FS02 y DFS, permisos, carpetas personales, cuotas, perfiles y GPO de usuario; Linux: clúster, AG con pruebas de conmutación, web en Pacemaker, `ufw`; 27/11: SFTP, Bareos, portal, WEB-03, Kea HA y Director en espera; 30/11: dominio en los Linux, SFTP con *chroot* y caídas; 1–2/12: copias de FS01 y DC01 e inicio de sesión de dominio en Linux) |
-| Manual de operación y plan de recuperación | [`docs/fase1/04-manual-operacion.md`](docs/fase1/04-manual-operacion.md) | v1.0 (3/12) |
-| Inventario de servicios, usuarios y grupos | [`docs/fase1/05-inventario-servicios-usuarios-grupos.md`](docs/fase1/05-inventario-servicios-usuarios-grupos.md) | Parcial v0.19 (grupos `DL_` y scripts; falta diagrama de grupos y evidencias) |
+| Memoria técnica de la infraestructura desplegada | [`docs/fase1/03-memoria-tecnica.md`](docs/fase1/03-memoria-tecnica.md) | v0.20 (4/12: pruebas del Anexo I, 2.12; copias del jueves y caídas de DC01 y FS01, 2.3.13; DC01/DC02, AD, DNS, GPO, FS01/FS02 y DFS, permisos, carpetas personales, cuotas, perfiles y GPO de usuario; Linux: clúster, AG con pruebas de conmutación, web en Pacemaker, `ufw`; 27/11: SFTP, Bareos, portal, WEB-03, Kea HA y Director en espera; 30/11: dominio en los Linux, SFTP con *chroot* y caídas; 1–2/12: copias de FS01 y DC01 e inicio de sesión de dominio en Linux) |
+| Manual de operación y plan de recuperación | [`docs/fase1/04-manual-operacion.md`](docs/fase1/04-manual-operacion.md) | v1.1 (4/12: apagado de los Windows desde dentro, PR-02 y PR-03) |
+| Inventario de servicios, usuarios y grupos | [`docs/fase1/05-inventario-servicios-usuarios-grupos.md`](docs/fase1/05-inventario-servicios-usuarios-grupos.md) | v0.20 (grupos `DL_`, scripts y evidencias de las 15 pruebas; diagrama de identidades en `docs/diagramas/05-identidades.md`) |
 | Anexo de necesidades de IA | [`docs/fase1/06-anexo-ia.md`](docs/fase1/06-anexo-ia.md) | v1.0 (3/12) |
-| Guía del dominio: DNS y resto de DC01, DC02 y unión de todas las máquinas | [`docs/fase1/07-guia-dominio-dc02-union.md`](docs/fase1/07-guia-dominio-dc02-union.md) | v1.5 (19/11) · DC02 en VirtualBox y paso de los dos DC a Proxmox |
+| Guía del dominio: DNS y resto de DC01, DC02 y unión de todas las máquinas | [`docs/fase1/07-guia-dominio-dc02-union.md`](docs/fase1/07-guia-dominio-dc02-union.md) | v1.7 (1/12) · DC02 en VirtualBox, paso de los Windows a Proxmox y clientes CLI01 y BCN-RECEPCION |
 | **Matriz de permisos** P-01 a P-44 (parte del inventario) | [`docs/fase1/08-matriz-permisos.md`](docs/fase1/08-matriz-permisos.md) | v1.0 (26/11) · aplicada en FS01 y FS02 |
-| **Lista de tareas** (todos los requisitos y su estado) | [`docs/gestion/lista-tareas-fase1.md`](docs/gestion/lista-tareas-fase1.md) | v1.14 (2/12) |
-| Calendario | [`docs/gestion/calendario-fase1.md`](docs/gestion/calendario-fase1.md) | Replanificado 17/11 (cierre de GitHub, D-04) · revisado 27/11 |
-| Bitácora y desfases | [`docs/gestion/bitacora.md`](docs/gestion/bitacora.md) | Al día (26/11 Linux y Windows; 27/11 OVA e importación de los Windows, red aislada del DHCP y trabajo Linux de la tarde; 30/11 Windows en Proxmox, Linux en el dominio, Director en espera, DHCP, SFTP y caídas; 1–2/12 copias de los Windows e inicio de sesión de dominio en Linux) · desfases D-01 a D-05 (D-05 cerrado el 30/11) |
+| **Lista de tareas** (todos los requisitos y su estado) | [`docs/gestion/lista-tareas-fase1.md`](docs/gestion/lista-tareas-fase1.md) | v1.15 (4/12) |
+| Calendario | [`docs/gestion/calendario-fase1.md`](docs/gestion/calendario-fase1.md) | Replanificado 17/11 (cierre de GitHub, D-04) · revisado 4/12 (sesión 6 del 3/12 y caídas del 4/12; defensa el 15/12) |
+| Bitácora y desfases | [`docs/gestion/bitacora.md`](docs/gestion/bitacora.md) | Al día (4/12 copias del jueves, PR-02 y PR-03; 3/12 pruebas del Anexo I y documentación; 26/11 Linux y Windows; 27/11 OVA e importación de los Windows, red aislada del DHCP y trabajo Linux de la tarde; 30/11 Windows en Proxmox, Linux en el dominio, Director en espera, DHCP, SFTP y caídas; 1–2/12 copias de los Windows e inicio de sesión de dominio en Linux) · desfases D-01 a D-05 (D-05 cerrado el 30/11) |
 
 ## Scripts
 
@@ -75,6 +76,7 @@ Diseño, implantación, IA aplicada y auditoría de la infraestructura virtualiz
 | [`scripts/windows/92-comprobar-cuentas-especiales.ps1`](scripts/windows/92-comprobar-cuentas-especiales.ps1) | Solo lectura: requisitos de las cuentas especiales (Anexo I, ap. 5) con OK / FALLO (para capturas) |
 | [`scripts/windows/94-comprobar-gpo.ps1`](scripts/windows/94-comprobar-gpo.ps1) | Solo lectura: las 4 GPO del script 05 con OK / FALLO e informe HTML de cada una (para capturas) |
 | [`scripts/windows/96-comprobar-carpetas-permisos.ps1`](scripts/windows/96-comprobar-carpetas-permisos.ps1) | Solo lectura: grupos `DL_` y ACL comparados con la matriz, OK / ERROR por carpeta (v1.2; 0 errores en FS01 y FS02) |
+| [`scripts/windows/98-pruebas-anexo1.ps1`](scripts/windows/98-pruebas-anexo1.ps1) | Pruebas del Anexo I entrando como cada usuario (v1.1; 15 pruebas superadas el 3/12) |
 | [`scripts/windows/93-comprobar-dns.ps1`](scripts/windows/93-comprobar-dns.ps1) | Solo lectura: configuración y resolución DNS con OK / FALLO (también contra DC02 con `-Servidor`) |
 
 > Script 04 v1.0 ejecutado en DC01 el 17/11. Scripts 04 y 93 v1.1 (18/11/2026): reenviadores en lugar del DNS del aula (la red del aula intercepta el DNS). Scripts 04 y 93 v1.2 (19/11/2026): reenviadores **8.8.8.8 y 1.1.1.1**, los configurados de verdad en DC01 (la v1.1 decía 1.1.1.1 y 9.9.9.9 por error de anotación).

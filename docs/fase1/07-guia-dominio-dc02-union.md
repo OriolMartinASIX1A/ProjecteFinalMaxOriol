@@ -4,7 +4,7 @@ _Grupo 3 · Max (Linux) y Oriol (Windows) · Versión 1.7 · 01/12/2026_
 
 > Este documento se entiende solo: se puede pegar en otra IA o seguir en clase sin más explicaciones.
 > Lista completa de tareas de la Fase 1: `docs/gestion/lista-tareas-fase1.md`.
-> Lo que no está confirmado lleva **[PENDIENTE DE CONFIRMAR]**. Las contraseñas **nunca** se escriben aquí: los comandos las piden con `Get-Credential` o de forma interactiva.
+> Las contraseñas **nunca** se escriben aquí: los comandos las piden con `Get-Credential` o de forma interactiva.
 > **Haced captura de cada paso marcado con 📸.** Nombre: `AAAA-MM-DD_sesionXX_maquina_descripcion.png`.
 
 **Cambios de la v1.7 (01/12, Oriol):** el segundo cliente (.33, VMID 133) se llama **`BCN-RECEPCION`** y va a `Equipos\Recepcion` (sustituye a CLI02); CLI01 va a `Equipos\Barcelona`.
@@ -39,9 +39,9 @@ _Grupo 3 · Max (Linux) y Oriol (Windows) · Versión 1.7 · 01/12/2026_
 | .29 | LNX02 | Ubuntu 24.04 | Miembro (realmd + SSSD) | Servidores | Max |
 | .30 | BKP01 | Ubuntu 24.04 | Miembro (realmd + SSSD) | Servidores | Max |
 | .31 | BKP02 | Ubuntu 24.04 | Miembro (realmd + SSSD) | Servidores | Max |
-| .32 | CLI01 | Windows 11 | Miembro | Equipos\… [PENDIENTE DE CONFIRMAR sede] | Oriol |
+| .32 | CLI01 | Windows 11 | Miembro | Equipos\Barcelona | Oriol |
 | .33 | BCN-RECEPCION | Windows 11 | Miembro | Equipos\Recepcion | Oriol |
-| — | PROC (host Proxmox) | Proxmox VE | **No se une** (propuesta) [PENDIENTE DE CONFIRMAR] | — | — |
+| — | PROC (host Proxmox) | Proxmox VE | **No se une** (decisión de Max, 3/12) | — | — |
 
 **Por qué un solo dominio (resumen para la memoria):** el Anexo I pide una única plantilla, una única estructura de carpetas para las tres sedes y grupos de sede; la redundancia la dan los **dos DC del mismo dominio**, no dos dominios; las sedes se representan con OU (y, si hiciera falta, Sitios de AD); la frontera de seguridad real de AD es el bosque, así que un segundo dominio añade complejidad (confianzas, grupos duplicados, 4 DC) sin aislar de verdad.
 
@@ -70,7 +70,7 @@ Sin los DC encendidos en Proxmox no se puede unir nada.
 | 4 | **GPO** de seguridad: denegar inicio de sesión interactivo a `svc_*`, cuentas `adm.` sin inicio de sesión en equipos, Firewall de Windows, auditoría | `05-gpo.ps1` v1.1 y `94-comprobar-gpo.ps1` (memoria técnica 3.4) | **Hecho (18/11)**: 25 OK. Comprobar Equipos y Servidores al unir clientes y FS |
 | 5 | Carpetas personales, cuotas, perfiles, grupos `DL_` y permisos NTFS | Necesitan **FS01** | Aplazado hasta tener FS01 |
 | 6 | Evaluación de Windows: caduca ≈ 9/05/2027, queda 1 rearm | `slmgr /dlv`; antes de esa fecha `slmgr /rearm` | Alerta abierta |
-| 7 | Papelera de reciclaje de AD | `Get-ADOptionalFeature -Filter 'Name -like "Recycle*"'` | [PENDIENTE DE CONFIRMAR si se activó] |
+| 7 | Papelera de reciclaje de AD | `Get-ADOptionalFeature -Filter 'Name -like "Recycle*"'` | Comprobar en DC01 con ese comando (campo `EnabledScopes`: vacío = no activada) |
 | 8 | OU vacía `Cuentasespeciales` (sin espacio) de la v1 | Ver abajo | Revisada el 18/11 |
 
 Hora del PDC (configurada el 18/11; se deja como referencia):
@@ -108,7 +108,7 @@ Get-ADOrganizationalUnit -Filter 'Name -eq "Cuentasespeciales"' | Set-ADOrganiza
   - **IP en Proxmox:** al importar, Windows ve una tarjeta de red nueva y pierde la IP fija; hay que volver a ponerla en los dos DC (apartado 2.7).
 
 ### 2.2 Instalación base de DC02 (VirtualBox, en el equipo de DC01) 📸
-1. VM nueva en VirtualBox: Windows Server 2025 **con experiencia de escritorio** (igual que DC01) [PENDIENTE DE CONFIRMAR si preferís Core]. Recursos: los mismos que DC01 o los del documento de diseño (propuesta en revisión) [PENDIENTE DE CONFIRMAR]. Disco en el controlador **SATA** (el de serie en VirtualBox), BIOS igual que DC01 (si DC01 usa EFI, DC02 también).
+1. VM nueva en VirtualBox: Windows Server 2025 **con experiencia de escritorio** (se hizo así, igual que DC01). Recursos reales: 2 vCPU, 4 GB de RAM y disco de 50 GB. Disco en el controlador **SATA** (el de serie en VirtualBox), BIOS igual que DC01 (si DC01 usa EFI, DC02 también).
 2. **Instalación limpia** desde la ISO. **Nunca** clonar DC01 ni partir de su OVA. Si se partiera de una plantilla ya instalada, pasarla antes por `sysprep /generalize /oobe /shutdown`.
 3. Red: *Configuración → Red → Adaptador 1 → Conectado a: **Adaptador puente***, con la **misma tarjeta física** que usa DC01. Comprobad que DC01 también está en *Adaptador puente* con esa tarjeta.
 4. Nombre y zona horaria:
@@ -116,7 +116,7 @@ Get-ADOrganizationalUnit -Filter 'Name -eq "Cuentasespeciales"' | Set-ADOrganiza
    Set-TimeZone -Id "Romance Standard Time"; Rename-Computer -NewName DC02 -Restart
    ```
 5. Comprobar la evaluación: `slmgr /dlv` 📸.
-6. (Propuesta) Instalar los controladores VirtIO (`virtio-win-gt-x64.msi` de la ISO `virtio-win`) y el agente QEMU (`virtio-win-guest-tools.exe`) en **los dos DC** antes de exportar [PENDIENTE DE CONFIRMAR]. Windows instala los drivers aunque el hardware aún no exista; así en Proxmox se puede usar disco VirtIO SCSI y red VirtIO, mucho más rápidos que SATA/e1000 (causa probable de la lentitud del D-01). Si no se instalan, en Proxmox se usa disco **SATA** y red **E1000**.
+6. Instalar los controladores VirtIO (`virtio-win-gt-x64.msi` de la ISO `virtio-win`) y el agente QEMU (`virtio-win-guest-tools.exe`) en **los dos DC** antes de exportar: **no se hizo** (decisión del 3/12: VirtIO y el agente QEMU quedan como mejora para después del cierre). Windows instala los drivers aunque el hardware aún no exista; así en Proxmox se puede usar disco VirtIO SCSI y red VirtIO, mucho más rápidos que SATA/e1000 (causa probable de la lentitud del D-01). Si no se instalan, en Proxmox se usa disco **SATA** y red **E1000**.
 
 ### 2.3 Red y promoción (VirtualBox) 📸
 **IP fija de DC02** apuntando a DC01 como DNS (para que encuentre el dominio):
@@ -388,13 +388,13 @@ Y desde otra máquina, iniciar sesión por SSH con una cuenta de `G_Admin_Sistem
 ```bash
 ssh adm.miguel.torres@cibernova.local@192.168.202.28
 ```
-[PENDIENTE DE CONFIRMAR] qué cuenta `adm.` usaréis para la prueba.
+La prueba se hizo con `adm.miguel.torres` (DOM-02, 2/12): entra en LNX01 con `sudo` y un usuario normal (`irene.moreno`) queda rechazado.
 
 **Si el inicio de sesión se rechaza aunque el usuario esté en el grupo:** en Ubuntu 24.04, SSSD aplica por defecto las GPO de inicio de sesión de Windows (`ad_gpo_access_control = enforcing`). Ojo: desde el 18/11 hay GPO de inicio de sesión (`GPO_Dominio_CuentasServicio`, `GPO_Equipos_SinCuentasAdm`). Revisad `sudo journalctl -u sssd -n 50` y, si la causa es la GPO, documentadlo antes de cambiar nada.
 
 ### 3.4 Clientes Windows 11: CLI01 y BCN-RECEPCION (Oriol)
 
-> **Nombres de los clientes (decidido por Oriol, 30/11):** el script 03 limitó `recepcion.bcn` al equipo **`BCN-RECEPCION`** (`LogonWorkstations`). Para poder demostrar esa restricción y el perfil obligatorio en las pruebas del Anexo I, el segundo cliente (.33, VMID 133) se llama **`BCN-RECEPCION`** y va a `Equipos\Recepcion`; el primero se queda como **`CLI01`** (.32, VMID 132) en `Equipos\Barcelona` [PENDIENTE DE CONFIRMAR la sede]. Alternativa descartada: llamarlo `CLI02` (`recepcion.bcn` no podría iniciar sesión en ningún cliente).
+> **Nombres de los clientes (decidido por Oriol, 30/11):** el script 03 limitó `recepcion.bcn` al equipo **`BCN-RECEPCION`** (`LogonWorkstations`). Para poder demostrar esa restricción y el perfil obligatorio en las pruebas del Anexo I, el segundo cliente (.33, VMID 133) se llama **`BCN-RECEPCION`** y va a `Equipos\Recepcion`; el primero se queda como **`CLI01`** (.32, VMID 132) en `Equipos\Barcelona`. Alternativa descartada: llamarlo `CLI02` (`recepcion.bcn` no podría iniciar sesión en ningún cliente).
 
 Por cada cliente (ejemplo BCN-RECEPCION, .33):
 ```powershell
@@ -417,7 +417,7 @@ Test-ComputerSecureChannel; whoami; gpresult /r
 `gpresult` debe mostrar `GPO_Equipos_SinCuentasAdm` y `GPO_Dominio_Firewall` (comprobación pendiente de las GPO del 18/11). Iniciar sesión con un empleado (p. ej. de Comercial) y comprobar que obliga a cambiar la contraseña en el primer inicio (requisito del Anexo I). Comprobar también que una cuenta `adm.` **no** puede iniciar sesión en el cliente.
 
 ### 3.5 Host Proxmox (PROC)
-**Propuesta: no se une al dominio** [PENDIENTE DE CONFIRMAR].
+**No se une al dominio** (decisión de Max, 3/12): la plataforma de virtualización no debe depender de las VMs que aloja.
 **Por qué:** los DC son VMs de este host. Si PROC dependiera del dominio y los DC no arrancaran, no se podría entrar a Proxmox para arrancarlos (dependencia circular). Se accede con `root@pam` y un usuario propio para `fence_pve` con permisos mínimos.
 **Alternativa:** añadir AD como *realm* de autenticación en Proxmox (*Datacenter → Permissions → Realms → Add → Active Directory*) manteniendo `root@pam` como acceso de emergencia. Aporta trazabilidad, pero añade dependencia.
 
