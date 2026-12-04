@@ -12,7 +12,7 @@ Diseño, implantación, IA aplicada y auditoría de la infraestructura virtualiz
 | 2 – IA aplicada | 2.º | Pendiente |
 | 3 – Seguridad y auditoría | 3.º | Pendiente |
 
-**Versión:** V24 (02/12/2026) · historial en [`VERSION.md`](VERSION.md)
+**Versión:** V25 (04/12/2026) · historial en [`VERSION.md`](VERSION.md)
 
 ## Estructura del repositorio
 
@@ -23,14 +23,16 @@ Diseño, implantación, IA aplicada y auditoría de la infraestructura virtualiz
 │   │   ├── 01-documento-diseno.md
 │   │   ├── 02-guia-instalacion-hipervisor.md
 │   │   ├── 03-memoria-tecnica.md
+│   │   ├── 04-manual-operacion.md
 │   │   ├── 05-inventario-servicios-usuarios-grupos.md
+│   │   ├── 06-anexo-ia.md
 │   │   ├── 07-guia-dominio-dc02-union.md
 │   │   └── 08-matriz-permisos.md
 │   ├── gestion/          Lista de tareas, calendario, bitácora y desfases
 │   │   ├── lista-tareas-fase1.md
 │   │   ├── calendario-fase1.md
 │   │   └── bitacora.md
-│   └── diagramas/        Diagramas (Mermaid / draw.io)
+│   └── diagramas/        Diagramas en Mermaid (red, redundancia, clúster, copias, identidades)
 ├── scripts/
 │   ├── windows/          PowerShell (altas, movimientos, GPO…)
 │   └── linux/            Bash / Ansible
@@ -47,9 +49,9 @@ Diseño, implantación, IA aplicada y auditoría de la infraestructura virtualiz
 | Documento de diseño de la infraestructura | [`docs/fase1/01-documento-diseno.md`](docs/fase1/01-documento-diseno.md) | Borrador v0.18 (faltan diagramas de red y cerrar propuestas) |
 | Guía de instalación reproducible del hipervisor | [`docs/fase1/02-guia-instalacion-hipervisor.md`](docs/fase1/02-guia-instalacion-hipervisor.md) | Borrador v0.4 |
 | Memoria técnica de la infraestructura desplegada | [`docs/fase1/03-memoria-tecnica.md`](docs/fase1/03-memoria-tecnica.md) | En curso v0.19 (DC01/DC02, AD, DNS, GPO, FS01/FS02 y DFS, permisos, carpetas personales, cuotas, perfiles y GPO de usuario; Linux: clúster, AG con pruebas de conmutación, web en Pacemaker, `ufw`; 27/11: SFTP, Bareos, portal, WEB-03, Kea HA y Director en espera; 30/11: dominio en los Linux, SFTP con *chroot* y caídas; 1–2/12: copias de FS01 y DC01 e inicio de sesión de dominio en Linux) |
-| Manual de operación y plan de recuperación | `docs/fase1/04-manual-operacion.md` | Pendiente |
+| Manual de operación y plan de recuperación | [`docs/fase1/04-manual-operacion.md`](docs/fase1/04-manual-operacion.md) | v1.0 (3/12) |
 | Inventario de servicios, usuarios y grupos | [`docs/fase1/05-inventario-servicios-usuarios-grupos.md`](docs/fase1/05-inventario-servicios-usuarios-grupos.md) | Parcial v0.19 (grupos `DL_` y scripts; falta diagrama de grupos y evidencias) |
-| Anexo de necesidades de IA | `docs/fase1/06-anexo-ia.md` | Pendiente |
+| Anexo de necesidades de IA | [`docs/fase1/06-anexo-ia.md`](docs/fase1/06-anexo-ia.md) | v1.0 (3/12) |
 | Guía del dominio: DNS y resto de DC01, DC02 y unión de todas las máquinas | [`docs/fase1/07-guia-dominio-dc02-union.md`](docs/fase1/07-guia-dominio-dc02-union.md) | v1.5 (19/11) · DC02 en VirtualBox y paso de los dos DC a Proxmox |
 | **Matriz de permisos** P-01 a P-44 (parte del inventario) | [`docs/fase1/08-matriz-permisos.md`](docs/fase1/08-matriz-permisos.md) | v1.0 (26/11) · aplicada en FS01 y FS02 |
 | **Lista de tareas** (todos los requisitos y su estado) | [`docs/gestion/lista-tareas-fase1.md`](docs/gestion/lista-tareas-fase1.md) | v1.14 (2/12) |

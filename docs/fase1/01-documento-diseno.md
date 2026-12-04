@@ -83,7 +83,7 @@ Instalación: sistema de archivos ext4 sobre el RAID 10 por hardware (`/dev/sda`
 - Dominio: `cibernova.local` · NetBIOS: `CIBERNOVA`.
 - Dos controladores de dominio (DC01, DC02), ambos catálogo global y DNS integrado en AD.
 - **Un solo dominio (decidido 17/11/2026).** Alternativa descartada: un dominio por sede o dos dominios. Motivos: el Anexo I pide una única plantilla y una única estructura de carpetas para las tres sedes; la redundancia la dan los **dos DC del mismo dominio**; las sedes se representan con OU y atributos (y, si hiciera falta, Sitios de AD); la frontera de seguridad real de AD es el bosque, así que un segundo dominio añade confianzas, grupos duplicados y 4 DC sin aislar de verdad.
-- **Todas las máquinas en el dominio (decidido por Max, 17/11/2026):** DC02 como segundo DC; FS01, FS02 y clientes como miembros; LNX01, LNX02, BKP01 y BKP02 con **realmd + SSSD** (alternativas descartadas: Linux con cuentas locales, por tener dos sistemas de identidades; Samba/winbind, más complejo). En los Linux solo inicia sesión `G_Admin_Sistemas` y se conserva una cuenta local de emergencia; los servicios del clúster no dependen del dominio para arrancar. Host Proxmox: propuesta de no unirlo (dependencia circular) [PENDIENTE DE CONFIRMAR]. Procedimiento: [guía 07](07-guia-dominio-dc02-union.md).
+- **Todas las máquinas en el dominio (decidido por Max, 17/11/2026):** DC02 como segundo DC; FS01, FS02 y clientes como miembros; LNX01, LNX02, BKP01 y BKP02 con **realmd + SSSD** (alternativas descartadas: Linux con cuentas locales, por tener dos sistemas de identidades; Samba/winbind, más complejo). En los Linux solo inicia sesión `G_Admin_Sistemas` y se conserva una cuenta local de emergencia; los servicios del clúster no dependen del dominio para arrancar. Host Proxmox: **no se une** (dependencia circular; decisión de Max, 3/12). Procedimiento: [guía 07](07-guia-dominio-dc02-union.md).
 - **Configuración del DNS:** zonas integradas en AD (se replican a DC02), solo actualizaciones seguras, sin transferencias de zona, zona inversa 192.168.202.0/24, reenviadores, registros fijos de los Linux y nombres de servicio hacia la VIP. **Reenviadores 8.8.8.8 (Google) y 1.1.1.1 (Cloudflare)** (18/11/2026; corregido el 18/11 a las 17:35, antes se había anotado 1.1.1.1 y 9.9.9.9): la red del aula intercepta el DNS y no permite la resolución propia desde los servidores raíz, que era la opción preferida. Dos proveedores distintos para tener redundancia. **Los DC no se reenvían entre sí** (19/11): evita bucles y dependencia mutua; los dos tienen las mismas zonas y cada uno sale a Internet por su cuenta. Justificación de cada punto en la [memoria técnica, apartado 3.3](03-memoria-tecnica.md).
 - **DNS del dominio en los Linux (30/11, Max):** fichero aparte de `systemd-resolved` (`/etc/systemd/resolved.conf.d/cibernova.conf`: `DNS=192.168.202.23 192.168.202.24`, `Domains=~cibernova.local`). Las consultas de `cibernova.local` (incluidos los SRV de Kerberos y LDAP) van a los DC y el resto sigue con los DNS públicos del netplan. **Alternativa descartada:** cambiar los DNS de `ens18` en netplan, que el 27/11 borró la VIP .27 (habría que poner cada nodo en *standby*). Ventaja añadida: si caen los dos DC, los Linux siguen resolviendo Internet.
 - **Linux unidos (30/11):** `realm join -v` a `OU=Servidores` en LNX01, LNX02, BKP01 y BKP02 (`realm deny --all` + `realm permit -g g_admin_sistemas@cibernova.local`, sudo para ese grupo en `/etc/sudoers.d/`). SSSD calcula `uid`/`gid` a partir del SID, así que coinciden en todos los nodos (necesario para que `rsync` mantenga los dueños del SFTP).
@@ -109,7 +109,7 @@ Instalación: sistema de archivos ext4 sobre el RAID 10 por hardware (`/dev/sda`
 - **Implementación (27/11, Max):** Kea 2.4.1 de Ubuntu (`kea-dhcp4-server` sin paquetes recomendados), escucha **solo en `ens19`**, *pool* 10.10.10.100–200, concesiones de 1 h, solo la opción `domain-name` (red cerrada). **Alta disponibilidad hot-standby**: LNX01 primario, LNX02 en espera; latido cada 10 s y relevo a los 30 s; `max-unacked-clients: 0` (prueba con un solo cliente). Los dos Kea se comunican con el **escuchador HTTP integrado** (8000/tcp en `ens19`), sin `kea-ctrl-agent` (un servicio menos; en Ubuntu pide una contraseña al instalarlo). Fichero: `configs/linux/kea/kea-dhcp4.conf` v1.1.
 - **Kea fuera de Pacemaker:** tiene su propia alta disponibilidad (cada nodo con su servicio y su copia de las concesiones) y no usa la VIP.
 - **Firewall:** 67/udp y 8000/tcp (solo desde el otro nodo) únicamente en `ens19`. Kea recibe el DHCP con *sockets raw*, que `ufw` no filtra: la protección real es que solo escuche en `ens19`.
-- **Clientes:** CLI01 y BCN-RECEPCION siguen en la red del aula con IP fija (.32, .33) y en el dominio. **1/12 (Oriol):** además tienen una segunda tarjeta en `vmbr1` que recibe IP de Kea (10.10.10.100 y .101), sin puerta de enlace ni DNS y sin registro en el DNS del dominio; así el DHCP se demuestra también con equipos del dominio. El DHCP se demuestra con una **VM de prueba** en `vmbr1` (VMID 199 propuesto [PENDIENTE DE CONFIRMAR]), que no se une al dominio (no llega a los DC): **excepción temporal** a la regla de dominio único; se borra después de la prueba.
+- **Clientes:** CLI01 y BCN-RECEPCION siguen en la red del aula con IP fija (.32, .33) y en el dominio. **1/12 (Oriol):** además tienen una segunda tarjeta en `vmbr1` que recibe IP de Kea (10.10.10.100 y .101), sin puerta de enlace ni DNS y sin registro en el DNS del dominio; así el DHCP se demuestra también con equipos del dominio. El DHCP se demuestra con una **VM de prueba** en `vmbr1` (contenedor LXC 199, que se guarda parado para la demo: decisión de Max, 3/12), que no se une al dominio (no llega a los DC): **excepción temporal** a la regla de dominio único; se borra después de la prueba.
 - **Procedimiento:** cualquier cambio de red en LNX01/LNX02 se hace con el nodo en `pcs node standby` (incidencia del 27/11: `networkctl reload` reconfiguró `ens18` y borró la VIP durante ≈ 3 s).
 
 ### 3.5 Base de datos: **SQL Server 2025 Enterprise Developer – Always On AG**
@@ -171,7 +171,7 @@ Instalación: sistema de archivos ext4 sobre el RAID 10 por hardware (`/dev/sda`
 - **DFS-R con un grupo de replicación por carpeta** (Personales, Departamentos, Proyectos, Comun), coherente con los cuatro recursos compartidos; **FS01 como miembro principal** (manda en la replicación inicial), malla completa y replicación continua (dos servidores en la misma red). Probado el 24/11.
 - DFS-R replica el contenido **y las ACL NTFS** entre los dos servidores.
 - **DFS-R no bloquea ficheros abiertos:** para evitar conflictos de edición simultánea, FS01 tiene prioridad en las referencias (todos los clientes trabajan contra FS01; FS02 es la réplica en caliente y toma el relevo si FS01 cae). **Aplicado el 26/11:** destinos de FS02 como *Último de todos los destinos* (`GlobalLow`). Alternativa descartada: *Último de los destinos de igual costo* (`SiteCostLow`), que dejaría de garantizar el orden si se crean sitios de AD por sede.
-- FSRM para cuotas (2 GB / 5 GB / 500 MB con aviso al 90 %); ABE en todos los recursos compartidos. **Aplicado el 26/11** (script 07): cuotas por carpeta personal con límite estricto, en FS01 **y en FS02** (las cuotas de FSRM son de cada servidor y no se replican). El aviso al 90 % queda como evento del servidor; avisar por correo necesitaría un servidor SMTP [PENDIENTE DE CONFIRMAR si basta].
+- FSRM para cuotas (2 GB / 5 GB / 500 MB con aviso al 90 %); ABE en todos los recursos compartidos. **Aplicado el 26/11** (script 07): cuotas por carpeta personal con límite estricto, en FS01 **y en FS02** (las cuotas de FSRM son de cada servidor y no se replican). El aviso al 90 % queda como evento del servidor; avisar por correo necesitaría un servidor SMTP (**basta con el evento**: decisión de Max, 3/12; en producción se enviaría por correo).
 - **Carpetas personales:** el usuario tiene Modificar directamente en su carpeta (única excepción a AGDLP, porque la carpeta es suya); SYSTEM y Administradores con control total para administrarla y copiarla; nadie más. La unidad H: se asigna en la cuenta de AD.
 - **Perfiles móviles (Dirección y Comercial) en una quinta carpeta DFS, `Perfiles`**, con destinos FS01 y FS02 y la misma prioridad de FS01. **Justificación:** el perfil también debe sobrevivir a la caída de FS01, y Microsoft solo admite perfiles móviles sobre DFS-R si se usa un único destino a la vez, que es justo lo que garantiza la prioridad. Alternativa descartada: perfiles solo en FS01 (punto único de fallo).
 - **Espacio de nombres en modo Windows Server 2008** (`Domain V2`), raíz en `C:\DFSRoots\empresa`, con ABE: el modo 2008 es el que permite ABE en el espacio de nombres (creado el 23/11 en FS01).
@@ -225,9 +225,33 @@ Todas las VMs están en la red del aula (192.168.200.0/22), con IPs del rango as
 
 **Mejora prevista para la Fase 3:** la auditoría detectará previsiblemente la red plana como hallazgo ("sin segmentación de red"). Se planifica como **remediación** de la Fase 3: separar en VLAN al menos servidores, DMZ web y clientes, con un firewall redundante, y verificarlo en el re-test. Esto se recoge en la previsión del plan de mejora.
 
-**OPNsense valorado de nuevo (26/11):** no sustituye al firewall de cada servidor, porque solo filtra el tráfico que pasa a través de él y en la red plana los servidores hablan directamente. Exigiría segmentar la red (VLAN o el puente `vmbr1`), cambiar la IP de todas las VMs (clúster, AG, VIP, DNS) y 2 VMs en HA con unas 3 direcciones más del aula, y el rango .23–.33 ya está todo asignado. Se mantiene para la Fase 3 [PENDIENTE DE CONFIRMAR si lo pide el profesorado].
+**OPNsense valorado de nuevo (26/11):** no sustituye al firewall de cada servidor, porque solo filtra el tráfico que pasa a través de él y en la red plana los servidores hablan directamente. Exigiría segmentar la red (VLAN o el puente `vmbr1`), cambiar la IP de todas las VMs (clúster, AG, VIP, DNS) y 2 VMs en HA con unas 3 direcciones más del aula, y el rango .23–.33 ya está todo asignado.
 
-**[PENDIENTE DE CONFIRMAR]:** preguntar al profesorado si espera VLAN en la Fase 1 aunque no figure en los documentos.
+**Revisión del 3/12 (Max): el resto de grupos ha montado VLAN u OPNsense en la Fase 1**, así que se entiende que el profesorado lo espera, aunque no figure en el enunciado ni en el Anexo I. **Decisión: no se cambia la red antes del cierre del repositorio (4/12) y se documenta la segmentación como diseño listo para la Fase 3.**
+
+| Alternativa | Valoración |
+|---|---|
+| **Documentar y no tocar la red** | **Elegida.** Todos los servicios y sus pruebas de caída están hechos y comprobados sobre la red actual |
+| Montarlo para la demo del 10/12 | Descartada: quedaría fuera del repositorio (cerrado el 4/12) y obligaría a repetir todas las pruebas cinco días antes de la defensa |
+| Montarlo antes del 4/12 | Descartada: cambiar la IP de los 10 equipos, los registros DNS, Corosync, los *endpoints* del AG, la VIP y las reglas de firewall en un día pondría en riesgo toda la infraestructura |
+
+**Diseño de segmentación previsto para la Fase 3** [PROPUESTA, sin aplicar]:
+
+- Las VLAN se crean **dentro de Proxmox** (puente `vmbr0` con *VLAN aware* o puentes internos como `vmbr1`), sin tocar el switch del aula.
+- **Dos OPNsense en HA (CARP)** hacen de puerta de enlace y firewall entre segmentos. Solo su parte externa (WAN) queda en la red del aula: 3 direcciones (una por OPNsense y la IP virtual CARP), que quedan libres al mover los servidores a las redes internas.
+
+| Segmento | Máquinas | Qué puede entrar |
+|---|---|---|
+| Servidores de infraestructura | DC01, DC02, FS01, FS02 | DNS, Kerberos, LDAP y SMB desde clientes y servidores |
+| Servicios publicados (DMZ) | LNX01, LNX02 y la VIP | HTTP y SFTP desde clientes; 1433 solo entre los nodos del clúster |
+| Copias | BKP01, BKP02 | 9102/9103 solo con los servidores que se copian |
+| Clientes | CLI01, BCN-RECEPCION | Nada desde otros segmentos; DHCP de Kea (pasa de `vmbr1` a esta red) |
+| Gestión | Host Proxmox | SSH y la web de Proxmox solo desde el segmento de administración |
+
+- El firewall de cada servidor (`ufw` y Firewall de Windows por GPO) **se mantiene**: OPNsense filtra entre segmentos y el firewall local dentro de cada uno (defensa en profundidad).
+- Se hará como remediación del hallazgo «red sin segmentar» de la auditoría interna, con re-test de todas las pruebas de caída.
+
+**Mientras tanto, la red plana se compensa con:** firewall en cada servidor con solo los puertos necesarios, red aislada `vmbr1` para el DHCP (ya es un primer segmento sin salida), mínimo privilegio en las cuentas de servicio y auditoría de accesos a las carpetas sensibles.
 
 ---
 
@@ -323,7 +347,7 @@ Sin puerta de enlace ni DNS: red cerrada que solo sirve para el DHCP.
 
 Recursos del host: 2× Xeon E5-2620 v2 (12 núcleos / 24 hilos), 128 GB RAM, 4× 900 GB en RAID 10 por hardware (~1,6 TiB útiles, LVM-thin).
 
-> **[PENDIENTE DE CONFIRMAR]:** los recursos de esta tabla son una propuesta en revisión por Max y Oriol. Las VMs creadas en VirtualBox deben ajustarse a ellos al importarlas.
+> **Confirmado (Max, 3/12):** los recursos de la tabla son los valores reales de las VMs.
 
 | VM | SO | vCPU | RAM | Disco SO | Disco datos | Orden de arranque |
 |---|---|---|---|---|---|---|
@@ -335,14 +359,14 @@ Recursos del host: 2× Xeon E5-2620 v2 (12 núcleos / 24 hilos), 128 GB RAM, 4×
 | FS02 | WS 2025 | 2 | 4 GB | 50 GB | 150 GB | 6 |
 | LNX01 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | — | 7 |
 | LNX02 | Ubuntu 24.04 | 2 | 4 GB | 60 GB | — | 8 |
-| CLI01 | Windows 11 | 2 [PENDIENTE DE CONFIRMAR] | 4 GB | 64 GB | — | 9 |
-| BCN-RECEPCION (133) | Windows 11 | 2 [PENDIENTE DE CONFIRMAR] | 4 GB | 64 GB | — | 10 |
+| CLI01 | Windows 11 | 2 | 4 GB | 64 GB | — | 9 |
+| BCN-RECEPCION (133) | Windows 11 | 2 | 4 GB | 64 GB | — | 10 |
 | **Total** | | **20** | **40 GB** | | **1,94 TiB asignados** (1/12, aviso de LVM) | |
 
 - **Valores reales (30/11, `qm list` y creación de cada VM):** todas las VMs tienen **4 GB de RAM**; LNX01 y LNX02 se crearon con **2 vCPU y 4 GB** (no 4 vCPU y 8 GB como proponía el diseño) y los DC tienen un disco de **50 GB**. La tabla se ajusta a los valores reales. Con la carga de laboratorio es suficiente (SQL Server Enterprise Developer funciona con 4 GB); si hiciera falta, se amplía en caliente.
 - RAM: con 40 GB asignados quedan ~88 GB libres para el host y para la Fase 2 (IA) y la Fase 3.
 - vCPU: 20 asignadas sobre 24 hilos (valores reales, 30/11); la carga real es baja.
-- **LNX01 (17/11):** se instaló con un disco de sistema de **60 GB** en vez de los 40 GB propuestos (57 GB útiles en `/`). Propuesta: dar también 60 GB a LNX02 para que la pareja sea simétrica **[PENDIENTE DE CONFIRMAR]**. Los recursos de la tabla siguen siendo propuestas en revisión.
+- **LNX01 (17/11):** se instaló con un disco de sistema de **60 GB** en vez de los 40 GB propuestos (57 GB útiles en `/`). LNX02 tiene también 60 GB (es un clon), así que la pareja es simétrica.
 - **FS01 (23/11):** creada con **2 vCPU, 4 GB de RAM y 50 GB de sistema** (valores reales, la tabla se ajusta a ellos) y disco de datos de **150 GB** dinámico (confirmado por Max y Oriol, justificación en el apartado 3.8). FS02 llevará los mismos recursos.
 - **Ajuste con los valores reales (27/11, `qm config`):** LNX01 y LNX02 tienen **un solo disco de 60 GB** (el disco de datos de 60 GB no se creó: SQL Server está en el disco de sistema, ampliable en caliente). LNX02, BKP01 y BKP02 son clones de LNX01, así que también tienen 60 GB de sistema. BKP01 y BKP02 tienen **200 GB de datos** (en lugar de 250) para los volúmenes de Bareos (como máximo 150 GB de copias en BKP02). Total asignado: **≈ 1.290 GB** de ~1,5 TB de `local-lvm`.
 - **Orden de arranque real (30/11, HV-06):** `--startup order=1..10` con esperas de 60 s tras cada DC, 20 s tras cada BKP, 30 s tras cada FS y 15 s tras cada LNX (ver apartado 10).
@@ -368,7 +392,7 @@ Recursos del host: 2× Xeon E5-2620 v2 (12 núcleos / 24 hilos), 128 GB RAM, 4×
 | Punto | Mitigación en el laboratorio | Solución en producción |
 |---|---|---|
 | Host físico único | RAID 10 por hardware, copias en dos servidores, plan de recuperación | 3 hosts Proxmox en clúster con Ceph |
-| Conexión de red del host (`vmbr0`) | **Confirmado (17/11): solo `nic0` tiene cable**; las otras tres NIC están libres. Se puede pedir al profesorado un segundo cable para un bond active-backup **[PENDIENTE DE CONFIRMAR]** | Bond en dos switches distintos |
+| Conexión de red del host (`vmbr0`) | **Confirmado (17/11): solo `nic0` tiene cable**; las otras tres NIC están libres. Un segundo cable para un bond active-backup depende del centro: **riesgo aceptado** en la Fase 1 | Bond en dos switches distintos |
 | Switch y puerta de enlace del aula | Fuera de nuestro control | Switches apilados y doble salida |
 | Director de Bareos (solo activo en BKP01) | **Implementado (27/11):** Director en BKP02 en *cold standby*, con la configuración y el catálogo sincronizados cada 30 min. **Activación probada el 30/11** | Director en HA |
 
@@ -445,7 +469,7 @@ cibernova.local
 
 ### 9.3 Objetivos
 
-> **[PENDIENTE DE CONFIRMAR]:** objetivos propuestos, en revisión.
+> **Confirmados (Max, 3/12).**
 
 | Indicador | Objetivo |
 |---|---|
@@ -454,11 +478,11 @@ cibernova.local
 | RTO restauración de una carpeta | < 30 min |
 | RTO reconstrucción de un servidor | < 4 h |
 
-**Con el calendario en horario de sesión (27/11), el RPO real de las copias es de 2 a 5 días** (de martes a jueves y de jueves a martes): limitación del entorno del aula, no del diseño [PENDIENTE DE CONFIRMAR con Oriol]. En producción (servidores encendidos siempre) se aplicarían los objetivos de la tabla. La base de datos no depende de las copias para su disponibilidad: el AG mantiene RPO 0 ante la caída de un nodo.
+**Con el calendario en horario de sesión (27/11), el RPO real de las copias es de 2 a 5 días** (de martes a jueves y de jueves a martes): limitación del entorno del aula, no del diseño (**aceptado**, Max, 3/12). En producción (servidores encendidos siempre) se aplicarían los objetivos de la tabla. La base de datos no depende de las copias para su disponibilidad: el AG mantiene RPO 0 ante la caída de un nodo.
 
 **Medido el 30/11 (caída real del nodo con la VIP, `qm stop`):** ≈ **43 s** sin web (incluye el *fencing* de LNX01 y la promoción del AG); ninguna incidencia ni fichero SFTP perdidos.
 
-**Medido el 26/11 (base de datos y web en alta disponibilidad):** RPO **0** (commit síncrono: ninguna fila perdida en tres conmutaciones) y RTO de **≈ 29–36 s** por conmutación, de los que ≈ 22 s son la promoción del AG (comprobación de que la nueva principal tiene todas las transacciones). Propuesta de objetivo [PENDIENTE DE CONFIRMAR]: **RTO < 1 min** para BBDD y web ante la caída de un nodo.
+**Medido el 26/11 (base de datos y web en alta disponibilidad):** RPO **0** (commit síncrono: ninguna fila perdida en tres conmutaciones) y RTO de **≈ 29–36 s** por conmutación, de los que ≈ 22 s son la promoción del AG (comprobación de que la nueva principal tiene todas las transacciones). Objetivo confirmado (3/12): **RTO < 1 min** para BBDD y web ante la caída de un nodo.
 
 ### 9.4 Cuenta `svc_backup`
 
@@ -526,11 +550,11 @@ Los servidores solo pueden estar encendidos en horario de proyecto y el centro p
 - [x] Aplicación web: Portal CiberNova, intranet interna (27/11, Max).
 - [x] ~~Hablar con el profesorado del DHCP en la red del aula~~: el DHCP va en la red aislada `vmbr1` (27/11). Sigue pendiente preguntar por una segunda NIC.
 - [ ] Fase 2: la IA necesitará al menos una IP; se reutilizarán .32/.33 o se pedirán más.
-- [ ] Preguntar al profesorado si se esperan VLAN en la Fase 1 (apartado 3.11).
-- [ ] Fase 3: segmentación de red con VLAN y firewall redundante como remediación.
-- [ ] Diagramas de red y de arquitectura en `docs/diagramas` (Mermaid), exigidos en el entregable.
+- [x] VLAN en la Fase 1: el resto de grupos las tiene; se documenta la segmentación para la Fase 3 sin tocar la red antes del cierre (apartado 3.11, 3/12).
+- [ ] Fase 3: segmentación de red con VLAN y firewall redundante como remediación (diseño previsto en el apartado 3.11, 3/12).
+- [x] Diagramas de red y de arquitectura en `docs/diagramas` (Mermaid), exigidos en el entregable (3/12: cinco diagramas).
 - [ ] Decidir el uso de `svc_web` y `svc_bbdd` en los servicios Linux (mínimo privilegio).
 - [x] Contenido web y datos del SFTP iguales en LNX01 y LNX02: rsync cada minuto desde el nodo con la VIP (27/11, Max).
-- [ ] Copia de las VMs (norma 2 del enunciado): no es obligatoria en la Fase 1 y no cabe en `local`; preguntar al profesorado por un disco externo y hacerla antes de la Fase 3 [PENDIENTE DE CONFIRMAR].
+- [ ] Copia de las VMs (norma 2 del enunciado): no es obligatoria en la Fase 1 y no cabe en `local`; depende de un disco externo o almacenamiento del centro; hacerla antes de la Fase 3.
 - [x] Prueba de caída del DHCP y prueba de activación del Director en BKP02 (30/11).
 - [x] Agentes de Bareos en FS01 y DC01, con copia, restauración y copia en BKP02 (1–2/12).

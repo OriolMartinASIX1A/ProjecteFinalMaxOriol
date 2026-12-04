@@ -88,7 +88,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 |---|---|
 | Planificado | Sesión 1 (17/11): exportar DC01 a OVA, importarlo en Proxmox y comprobar red, DNS y dominio (punto de control del calendario). |
 | Ocurrido | DC01 sigue en VirtualBox; no se exportó ni se importó. |
-| Causa | **[PENDIENTE DE CONFIRMAR]** (Oriol). |
+| Causa | Aún había que hacer cambios en DC01 para FS01 y Proxmox iba tan lento con Windows que se decidió retrasar la importación para no tener problemas de configuración (confirmado el 3/12). |
 | Medidas | Plan B del calendario: DC01 sigue en VirtualBox. Se importa al empezar la sesión 2 (19/11). Si el asistente de importación de Proxmox falla como con LNX01, se usa el método manual (`tar` + `qm create` + `qm importdisk`, memoria técnica 2.3.2), con disco SATA y red E1000 hasta instalar los drivers VirtIO. | **Actualización 19/11 (decisión de Max, confirmada con Oriol):** DC01 ya no se importa solo: primero se promociona DC02 en VirtualBox junto a DC01 y después se exportan e importan los dos (guía 07 v1.5, apartado 2).
 | Impacto | DC02 no se puede promover hasta que DC01 esté en Proxmox: la sesión 2 de Oriol empieza por DC01. Se recupera con el margen de Windows (D-02). **Actualización 19/11:** con la promoción en VirtualBox, DC02 ya no espera a que DC01 esté en Proxmox; lo que sigue esperando a los dos DC en Proxmox es la unión al dominio del resto de máquinas. **Actualización 23–27/11:** FS01 y FS02 también se montan en VirtualBox y el 27/11 se exportan los cuatro Windows a OVA, a la espera de importarlos en Proxmox (objetivo: 1/12). **Cierre 30/11:** los cuatro Windows arrancados en Proxmox, DC01 y DC02 replicando (0 errores) y los Linux unidos al dominio. **Desfase cerrado.** |
 
@@ -96,7 +96,35 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 
 ## Entradas
 
-### 2026-12-02 · Fuera de horario, con permiso [PENDIENTE DE CONFIRMAR quién lo dio] (copias de FS01 y DC01, copia de las incrementales a BKP02 y prueba de inicio de sesión en Linux) · Max
+### 2026-12-03 · Sesión 6 (pruebas) y documentación final · Max y Oriol
+
+**Hecho:**
+- Pruebas de verificación del Anexo I y pruebas de caída de AD/DNS (PR-02) y de ficheros (PR-03) con capturas (`2026-12-03_sesion06_*`) [PENDIENTE DE CONFIRMAR: resultado de cada prueba].
+- Prueba 10 (`recepcion.bcn`): Windows 11 sin activar bloquea *Configuración → Personalización*, así que el fondo se cambia por otra vía (Explorador o registro `HKCU`) [PENDIENTE DE CONFIRMAR el método usado y el resultado].
+- NTP: `w32tm /stripchart /computer:hora.roa.es` desde DC01 funciona; la red del aula deja pasar NTP (a diferencia del DNS).
+- Documentación nueva: **manual de operación y plan de recuperación** (`docs/fase1/04-manual-operacion.md` v1.0), **anexo de necesidades de IA** (`docs/fase1/06-anexo-ia.md` v1.0) y **cinco diagramas** en `docs/diagramas/` (red, redundancia, clúster, copias e identidades, en Mermaid).
+
+**Problemas y soluciones:**
+- Problema: tras importar los clientes en Proxmox, BCN-RECEPCION daba «fallo de DHCP» y CLI01 no resolvía nombres → Causa: la importación hace perder la configuración de red (desaparece la puerta de enlace). Solución: volver a poner la configuración de red; en todas las máquinas importadas hizo falta ponerla dos veces.
+
+**Decisiones (Max):**
+- **VLAN/OPNsense:** el resto de grupos lo ha montado en la Fase 1. No se toca la red antes del cierre del repositorio; se documenta la segmentación como diseño para la Fase 3 (diseño 3.11). Alternativas descartadas: montarlo para la demo del 10/12 (fuera del repositorio y repetir todas las pruebas) y antes del 4/12 (cambiar la IP de todo en un día).
+- Visto bueno a la matriz de permisos y a los scripts 06 v1.3 y 96 v1.2.
+- FS-12: el alta son dos scripts (02 en DC01 y 07 en FS01); unirlos queda como mejora. FS-13: basta con el evento del aviso al 90 %.
+- El host Proxmox no se une al dominio. Ramas de Git y VirtIO descartados antes del cierre (mejoras).
+- Contenedor 199 guardado parado para la demo. `sara.hidalgo` confirmada como usuaria de prueba del SFTP; `G_SFTP` se queda documentado fuera del script 01.
+- RPO de las copias de 2 a 5 días aceptado; objetivos de RTO y dimensionamiento definitivos; detector de anomalías como línea principal de la Fase 2.
+- Volver a marcar «cambiar la contraseña en el siguiente inicio» en `adm.miguel.torres` e `irene.moreno` [PENDIENTE DE CONFIRMAR que se hizo].
+
+**Datos confirmados:** defensa el **martes 15/12/2026**; las sesiones del 10/12 y del 15/12 sirven para la demo y la defensa; los permisos fuera de horario del 30/11 al 2/12 los dio Júlia Rosell; clientes con Windows 11 Pro; la ruta por defecto de FS02 funciona.
+
+**Desfase:** D-05 cerrado (causa confirmada).
+
+**Siguiente sesión:** 10/12, ensayo de la demo; 15/12, defensa.
+
+---
+
+### 2026-12-02 · Fuera de horario, con permiso de Júlia Rosell (copias de FS01 y DC01, copia de las incrementales a BKP02 y prueba de inicio de sesión en Linux) · Max
 
 **Hecho:**
 - Arranque de los ocho servidores con `pvesh create /nodes/PROC/startall --force 1 --vms "123,124,130,131,125,126,128,129"` (orden HV-06).
@@ -128,7 +156,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 
 ---
 
-### 2026-12-01 · Sesión 5 y tarde hasta las 21:00, con permiso [PENDIENTE DE CONFIRMAR quién lo dio] (copias de Windows: FS01 y estado del sistema de DC01) · Max
+### 2026-12-01 · Sesión 5 y tarde hasta las 21:00, con permiso de Júlia Rosell (copias de Windows: FS01 y estado del sistema de DC01) · Max
 
 **Hecho:**
 - Arranque de los ocho servidores con `startall` (sin clientes ni el contenedor 199). Las copias programadas de las 16:45 se hicieron solas: completas de LNX01, LNX02, BKP01 y del catálogo, y su copia a BKP02 (que se llevó también una copia de BKP01 del 27/11 que aún no se había copiado) 📸.
@@ -185,7 +213,7 @@ Registro continuo de decisiones, problemas, soluciones y desfases. Una entrada p
 
 ---
 
-### 2026-11-30 · Fuera de horario [PENDIENTE DE CONFIRMAR permiso del profesor] (Windows en Proxmox, dominio en los Linux, Director en espera, DHCP, SFTP y caída de web/SFTP) · Max
+### 2026-11-30 · Fuera de horario con permiso de Júlia Rosell (Windows en Proxmox, dominio en los Linux, Director en espera, DHCP, SFTP y caída de web/SFTP) · Max
 
 **Hecho:**
 - **Encendido de todas las máquinas en Proxmox**, incluidos los cuatro Windows importados el 27/11. CLI01 (132) y BCN-RECEPCION (133; en el plan se llamaba CLI02, ver la decisión del 30/11 de Oriol) los está montando Oriol.
